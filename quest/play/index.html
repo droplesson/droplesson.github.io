@@ -227,7 +227,7 @@ function codeBlock() {
   return `<div class="codebox"><div class="codelab">📋 MY SCORE CODE — send this to your teacher</div>
     <div class="code" id="codeTxt">${scoreCode()}</div>
     <button class="btn green" id="copyCode" style="font-size:18px;padding:10px 18px">Copy code</button>
-    <div class="codehelp">Paste it where your teacher asks for it.</div></div>`;
+    <div class="codehelp">It shows your stars and points, so your teacher can score you.</div></div>`;
 }
 function bindCode() {
   const b = document.getElementById("copyCode"); if (!b) return;
@@ -308,7 +308,7 @@ function showMap() {
       </button>`;
     }).join("")}
   </div>
-  <div style="margin-top:16px" class="card">${codeBlock()}</div>
+  ${Object.keys(save.stars).length ? `<div style="margin-top:16px" class="card">${codeBlock()}</div>` : `<p class="foot">Win a level to get your score code.</p>`}
   <div class="foot"><button class="linkbtn" id="toTitle">Change name / hero</button></div>`;
   bindTop(); bindCode();
   document.querySelectorAll(".stage").forEach(b => b.onclick = () => {
