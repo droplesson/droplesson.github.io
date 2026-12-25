@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quest game — DropLesson</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%2300e6a0'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#0f2a3d; --bg2:#1d5c63; --card:#ffffff; --ink:#12303b; --muted:#5b7580;
+  --good:#22a85a; --bad:#e5484d; --gold:#ffc83d; --accent:#2fb8a1; --accent2:#ff8a3d;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;}
+body{
+  font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif;color:var(--ink);
+  background:linear-gradient(160deg,var(--bg1),var(--bg2));background-attachment:fixed;
+  display:flex;justify-content:center;
+}
+#app{width:100%;max-width:760px;padding:14px 14px 40px;min-height:100vh}
+h1,h2,h3{margin:0}
+button{font-family:inherit;cursor:pointer}
+.topbar{display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:10px;gap:8px}
+.chip{background:rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;font-weight:600;font-size:15px;color:#fff;border:0}
+.card{background:var(--card);border-radius:22px;padding:20px;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.btn{background:var(--accent2);color:#fff;border:0;border-radius:16px;padding:14px 22px;font-size:20px;font-weight:700;box-shadow:0 5px 0 #c4631f;transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #c4631f}
+.btn.green{background:var(--good);box-shadow:0 5px 0 #17773f}
+.btn.green:active{box-shadow:0 1px 0 #17773f}
+.btn.ghost{background:transparent;color:#fff;box-shadow:none;border:2px solid rgba(255,255,255,.5);font-size:16px;padding:8px 14px}
+.center{text-align:center}
+.hidden{display:none!important}
+
+/* Title */
+.title-wrap{color:#fff;text-align:center;padding-top:18px}
+.logo{font-size:64px;animation:bob 3s ease-in-out infinite}
+.title-wrap h1{font-size:44px;line-height:1.05;margin:6px 0 4px;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.title-wrap p.sub{opacity:.85;margin:0 0 18px;font-size:18px}
+.title-card{color:var(--ink);text-align:left}
+.title-card label{font-weight:600;font-size:16px;display:block;margin:6px 0}
+.title-card input{width:100%;font:inherit;font-size:20px;padding:12px 14px;border:3px solid #d5e4e8;border-radius:14px;outline:none}
+.title-card input:focus{border-color:var(--accent)}
+.heroes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0 16px}
+.hero-pick{font-size:clamp(26px,8vw,38px);background:#eef6f7;border:3px solid transparent;border-radius:16px;padding:8px 0}
+.hero-pick.on{border-color:var(--accent);background:#dff5f1;transform:scale(1.05)}
+.foot{color:rgba(255,255,255,.65);font-size:13px;text-align:center;margin-top:18px}
+.foot a,.linkbtn{color:#fff;opacity:.8;text-decoration:underline;background:none;border:0;font-size:13px}
+
+.foot a,.linkbtn{display:inline-block;padding:11px 6px}
+
+/* Map */
+.map-head{color:#fff;text-align:center;margin:6px 0 14px}
+.map-head h2{font-size:28px}
+.xpbar{height:14px;background:rgba(255,255,255,.2);border-radius:999px;overflow:hidden;margin-top:6px}
+.xpbar>i{display:block;height:100%;background:var(--gold);width:0;transition:width .6s}
+.stages{display:grid;gap:12px}
+.stage{display:flex;align-items:center;gap:14px;background:#fff;border-radius:20px;padding:14px 16px;border:0;text-align:left;width:100%;box-shadow:0 6px 0 rgba(0,0,0,.18);color:var(--ink);transition:transform .1s}
+.stage:not(.locked):active{transform:translateY(3px)}
+.stage .em{font-size:44px;width:64px;height:64px;border-radius:16px;display:grid;place-items:center;flex:none}
+.stage .tx{flex:1;min-width:0}
+.stage .tx b{font-size:20px;display:block}
+.stage .tx span{font-size:14px;color:var(--muted)}
+.stage .st{font-size:22px;letter-spacing:2px;white-space:nowrap}
+.stage.locked{opacity:.5;filter:grayscale(.8)}
+.stage.boss{border:4px solid var(--gold)}
+
+/* Battle */
+.arena{border-radius:22px;padding:16px;color:#fff;position:relative;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.18);min-height:210px}
+.arena .row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px}
+.sprite{font-size:76px;line-height:1;display:inline-block;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+.enemy .sprite{font-size:92px;animation:wobble 2.4s ease-in-out infinite}
+.hero .sprite{animation:bob 2.2s ease-in-out infinite}
+.ename{font-weight:700;font-size:18px}
+.hpbar{height:16px;background:rgba(0,0,0,.3);border-radius:999px;overflow:hidden;margin-top:6px;border:2px solid rgba(255,255,255,.5)}
+.hpbar>i{display:block;height:100%;background:linear-gradient(90deg,#ff5a5f,#ff9a5a);transition:width .4s}
+.hearts{font-size:26px;letter-spacing:2px}
+.combo{position:absolute;top:12px;right:14px;background:var(--gold);color:#5a3b00;font-weight:700;padding:4px 12px;border-radius:999px;opacity:0;transform:scale(.6);transition:all .2s}
+.combo.on{opacity:1;transform:scale(1)}
+.fx{position:absolute;font-size:46px;pointer-events:none;opacity:0}
+.fx.shoot{animation:shoot .55s ease-out}
+.hit .sprite{animation:shake .4s}
+.hurt{animation:shake .4s}
+.qcard{margin-top:14px}
+.qtext,.opt,.fb,.stage b,h1,h2{overflow-wrap:anywhere}
+button:focus-visible,a:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}.confetti{display:none}}
+.qtext{font-size:25px;font-weight:600;line-height:1.3;margin:0 0 4px}
+.qsub{color:var(--muted);font-size:16px;margin-bottom:12px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media (max-width:520px){.opts{grid-template-columns:1fr}.qtext{font-size:22px}}
+.opt{background:#eef6f7;border:3px solid #cfe2e6;border-radius:16px;padding:16px 12px;font-size:21px;font-weight:600;color:var(--ink);box-shadow:0 4px 0 #cfe2e6;min-height:62px;transition:transform .08s}
+.opt:active{transform:translateY(3px)}
+.opt.ok{background:#d7f5e3;border-color:var(--good);box-shadow:0 4px 0 var(--good)}
+.opt.no{background:#fde0e1;border-color:var(--bad);box-shadow:0 4px 0 var(--bad)}
+.opt:disabled{cursor:default}
+.fb{margin-top:12px;padding:12px 14px;border-radius:14px;font-size:18px;font-weight:600}
+.fb.ok{background:#d7f5e3;color:#14683a}
+.fb.no{background:#fde0e1;color:#9a2328}
+
+/* Result */
+.res{text-align:center}
+.res .big{font-size:70px}
+.res h2{font-size:34px;margin:4px 0}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.stat{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0 14px}
+.stat span{background:#eef6f7;border-radius:12px;padding:6px 12px;font-weight:600}
+.missed{text-align:left;background:#fff6e5;border-radius:16px;padding:12px 16px;margin:12px 0}
+.missed h3{font-size:18px;margin-bottom:6px}
+.missed li{margin:4px 0;font-size:17px}
+.btnrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.lvl{background:var(--gold);color:#5a3b00;border-radius:14px;padding:8px 12px;font-weight:700;margin:8px 0;display:inline-block}
+
+.codebox{background:#fff8dc;border:3px dashed var(--gold);border-radius:16px;padding:12px;margin:14px 0;text-align:center}
+.codelab{font-weight:700;font-size:14px;color:#7a5600}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:24px;font-weight:700;letter-spacing:1px;margin:8px 0;word-break:break-all;user-select:all;-webkit-user-select:all}
+.codehelp{font-size:13px;color:var(--muted);margin-top:6px}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.confetti i{position:absolute;top:-40px;font-style:normal;font-size:30px;animation:fall linear forwards}
+
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes wobble{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-6px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
+@keyframes shoot{0%{opacity:1;transform:translate(0,0) scale(.8)}100%{opacity:0;transform:translate(var(--dx,200px),var(--dy,-20px)) scale(1.6)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script type="application/json" id="baked">null</script>
+<script>/* lz-string 1.5.0, MIT License, Copyright (c) 2013 pieroxy, https://github.com/pieroxy/lz-string */
+var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();"function"==typeof define&&define.amd?define(function(){return LZString}):"undefined"!=typeof module&&null!=module?module.exports=LZString:"undefined"!=typeof angular&&null!=angular&&angular.module("LZString",[]).factory("LZString",function(){return LZString});</script>
+<script>
+/* ---------- helpers ---------- */
+const app = document.getElementById("app");
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+/* ---------- the game itself: baked into a downloaded file, or carried in the link after # ---------- */
+const SITE = "https://droplesson.app/quest/";
+const str = (v, n) => String(v == null ? "" : v).slice(0, n);
+function readGame() {
+  let raw = null;
+  try { raw = JSON.parse(document.getElementById("baked").textContent); } catch (e) {}
+  if (!raw) try { raw = JSON.parse(LZString.decompressFromEncodedURIComponent(location.hash.slice(1).replace(/_/g, "+"))); } catch (e) {}
+  if (!raw || !Array.isArray(raw.l)) return null;
+  const l = raw.l.slice(0, 12).map((x, i) => ({
+    n: str(x && x.n, 40) || "Level " + (i + 1),
+    w: (x && Array.isArray(x.w) ? x.w : []).filter(p => Array.isArray(p) && p[0] && p[1]).slice(0, 80).map(p => [str(p[0], 80), str(p[1], 200)]),
+    q: (x && Array.isArray(x.q) ? x.q : []).filter(p => Array.isArray(p) && p.length > 2).slice(0, 80).map(p => p.slice(0, 5).map(t => str(t, 200))),
+    k: x && Number(x.k) || 0
+  })).filter(x => x.w.length + x.q.length);
+  return l.length ? { t: str(raw.t, 40) || "Quest", l } : null;
+}
+const GAME = readGame();
+const KEY = "quest_" + [...JSON.stringify(GAME)].reduce((h, c) => ((h << 5) + h + c.charCodeAt(0)) >>> 0, 5381).toString(36);
+const HEROES = ["🦸","🦸‍♀️","🧙","🧙‍♀️","🥷","🧝‍♀️"];
+let save = { name: "", hero: "🦸", stars: {}, xp: 0, mute: false, unlocked: {} };
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) save = Object.assign(save, s); } catch (e) {}
+if (!save.unlocked) save.unlocked = {};
+const hashWord = w => { let x = 5381; for (const c of String(w).trim().toUpperCase()) x = ((x << 5) + x + c.charCodeAt(0)) >>> 0; return x; };
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+
+/* ---------- sound (tiny beeps, safe if blocked) ---------- */
+let actx = null;
+function tone(freq, dur, type, vol, delay) {
+  if (save.mute) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime + (delay || 0);
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || "square"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.06, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+const sfx = {
+  good: () => { tone(660, .1); tone(880, .15, "square", .06, .09); },
+  bad: () => { tone(180, .25, "sawtooth", .07); },
+  win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, .18, "square", .06, i * .12)); },
+  lose: () => { [330, 262, 196].forEach((f, i) => tone(f, .25, "sawtooth", .06, i * .18)); },
+  tap: () => tone(440, .05, "triangle", .05)
+};
+
+/* ---------- build the levels from the teacher's lines ---------- */
+const uniq = a => [...new Set(a)];
+function questions(lv) {
+  const near = lv.w.map(p => p[0]), all = GAME.l.flatMap(x => x.w.map(p => p[0]));
+  const vocab = lv.w.map(([w, d]) => {
+    const no = x => x.toLowerCase() !== w.toLowerCase();
+    const pool = uniq(shuffle(uniq(near).filter(no)).concat(shuffle(uniq(all).filter(no))));
+    return { q: d, sub: "Which word is it?", a: w, wrong: pool.slice(0, 3), why: "" };
+  });
+  return vocab.concat(lv.q.map(([q, a, ...wrong]) => ({ q, sub: "", a, wrong: uniq(wrong.filter(x => x && x !== a)), why: "" })));
+}
+const THEMES = [
+  ["Pixel Bug","👾","linear-gradient(160deg,#2aa6c9,#79d6c1)","#d9f3f8","🏖️"],
+  ["Smoke Dragon","🐲","linear-gradient(160deg,#5b5f6e,#8c8d9a)","#e6e6ec","🏙️"],
+  ["Gorge Goblin","👺","linear-gradient(160deg,#8a5a2b,#d9a05b)","#f6e8d3","⛰️"],
+  ["Forest Ghost","👻","linear-gradient(160deg,#4b3a8f,#8b6fd6)","#e8e2f8","🌲"],
+  ["Doubt Bat","🦇","linear-gradient(160deg,#2f6f6b,#6fbfa8)","#dcf2ec","🏔️"],
+  ["Lava Imp","😈","linear-gradient(160deg,#a8451f,#f08a4b)","#fbe6d8","🌋"]
+];
+const STAGES = !GAME ? [] : GAME.l.map((lv, i) => {
+  const [enemy, foe, bg, tile, ic] = THEMES[i % THEMES.length], n = lv.w.length + lv.q.length;
+  return { id: "l" + i, name: lv.n, topic: n + (n === 1 ? " question" : " questions"), enemy, foe, bg, tile, ic, count: Math.min(8, n), lock: lv.k, build: () => questions(lv) };
+});
+if (STAGES.length > 1) STAGES.push({ id: "boss", name: "Boss Castle", topic: "Questions from every level", enemy: "THE QUEST KING", foe: "👹", bg: "linear-gradient(160deg,#6b1d1d,#c4452f)", tile: "#fbe0da", ic: "🏰", count: 10, boss: true, build: () => GAME.l.flatMap(questions) });
+
+const TITLES = [[0,"Rookie"],[60,"Scout"],[150,"Ranger"],[280,"Knight"],[450,"Guardian"],[650,"Legend"]];
+function levelInfo(xp) {
+  let i = 0; for (let k = 0; k < TITLES.length; k++) if (xp >= TITLES[k][0]) i = k;
+  const cur = TITLES[i][0], nxt = TITLES[i + 1] ? TITLES[i + 1][0] : null;
+  return { lvl: i + 1, title: TITLES[i][1], pct: nxt ? Math.round((xp - cur) / (nxt - cur) * 100) : 100, nxt };
+}
+
+/* ---------- score code ---------- */
+function scoreCode() {
+  const stars = STAGES.map(x => save.stars[x.id] || 0).join("");
+  const nm = (save.name || "HERO").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10) || "HERO";
+  const base = nm + "-" + stars + "-" + save.xp;
+  let h = 7; for (const c of base) h = (h * 31 + c.charCodeAt(0)) % 46656;
+  return base + "-" + h.toString(36).toUpperCase().padStart(3, "0");
+}
+function codeBlock() {
+  return `<div class="codebox"><div class="codelab">📋 MY SCORE CODE — send this to your teacher</div>
+    <div class="code" id="codeTxt">${scoreCode()}</div>
+    <button class="btn green" id="copyCode" style="font-size:18px;padding:10px 18px">Copy code</button>
+    <div class="codehelp">Paste it where your teacher asks for it.</div></div>`;
+}
+function bindCode() {
+  const b = document.getElementById("copyCode"); if (!b) return;
+  b.onclick = () => {
+    sfx.tap();
+    const t = scoreCode();
+    let done = false;
+    try { navigator.clipboard.writeText(t).then(() => { b.textContent = "✔ Copied!"; }, () => { b.textContent = "Press and hold the code to copy"; }); done = true; } catch (e) {}
+    if (!done) b.textContent = "Press and hold the code to copy";
+    try { const r = document.createRange(); r.selectNodeContents(document.getElementById("codeTxt")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (e) {}
+  };
+}
+
+/* ---------- screens ---------- */
+function topbar(backBtn) {
+  const L = levelInfo(save.xp);
+  return `<div class="topbar">
+    ${backBtn ? `<button class="chip" id="backBtn">⬅ Map</button>` : `<span class="chip">${esc(save.hero)} ${esc(save.name || "Hero")}</span>`}
+    <span class="chip">⭐ Lv ${L.lvl} · ${L.xp !== undefined ? "" : ""}${save.xp} XP</span>
+    <button class="chip" id="muteBtn">${save.mute ? "🔇" : "🔊"}</button>
+  </div>`;
+}
+function bindTop() {
+  const m = document.getElementById("muteBtn");
+  if (m) m.onclick = () => { save.mute = !save.mute; persist(); m.textContent = save.mute ? "🔇" : "🔊"; sfx.tap(); };
+  const b = document.getElementById("backBtn");
+  if (b) b.onclick = () => { sfx.tap(); showMap(); };
+}
+
+function showTitle() {
+  app.innerHTML = `
+  <div class="title-wrap">
+    <div class="logo">⚔️</div>
+    <h1>${esc(GAME.t)}</h1>
+    <p class="sub">Answer right to attack. ${STAGES.length > 1 ? "Beat every level to reach the boss!" : "Beat the monster!"}</p>
+    <div class="card title-card">
+      <label for="nm">Hero name</label>
+      <input id="nm" maxlength="16" placeholder="Your name (English letters)" value="${esc(save.name)}">
+      <label style="margin-top:12px">Choose your hero</label>
+      <div class="heroes">
+        ${HEROES.map(h => `<button aria-label="Hero ${h}" class="hero-pick ${h === save.hero ? "on" : ""}" data-h="${h}">${h}</button>`).join("")}
+      </div>
+      <div class="center"><button class="btn" id="go">▶ START QUEST</button></div>
+    </div>
+    <div class="foot">Your name and score stay on this device.<br>
+    <button class="linkbtn" id="reset">Reset my progress</button><br><a href="${SITE}">Make your own quest</a> · by <a href="https://x.com/jridefast" target="_blank" rel="noopener">@jridefast Labs</a></div>
+  </div>`;
+  document.querySelectorAll(".hero-pick").forEach(b => b.onclick = () => {
+    save.hero = b.dataset.h; sfx.tap();
+    document.querySelectorAll(".hero-pick").forEach(x => x.classList.toggle("on", x === b));
+  });
+  document.getElementById("go").onclick = () => {
+    save.name = (document.getElementById("nm").value || "Hero").trim().slice(0, 16) || "Hero";
+    persist(); sfx.good(); showMap();
+  };
+  document.getElementById("reset").onclick = () => {
+    if (document.getElementById("reset").dataset.sure) { save = { name: "", hero: "🦸", stars: {}, xp: 0, mute: save.mute, unlocked: {} }; persist(); showTitle(); }
+    else { const r = document.getElementById("reset"); r.dataset.sure = 1; r.textContent = "Tap again to erase everything"; }
+  };
+}
+
+const isOpen = i => STAGES[i].boss ? STAGES.every(s => s.boss || save.stars[s.id]) : !STAGES[i].lock || !!save.unlocked[STAGES[i].id];
+
+function showMap() {
+  const L = levelInfo(save.xp);
+  app.innerHTML = topbar(false) + `
+  <div class="map-head">
+    <h2>${esc(save.hero)} ${esc(L.title)}</h2>
+    <div class="xpbar"><i style="width:${L.pct}%"></i></div>
+  </div>
+  <div class="stages">
+    ${STAGES.map((s, i) => {
+      const st = save.stars[s.id] || 0, open = isOpen(i);
+      return `<button class="stage ${open ? "" : "locked"} ${s.boss ? "boss" : ""}" data-i="${i}">
+        <div class="em" style="background:${s.tile}">${open ? s.ic : "🔒"}</div>
+        <div class="tx"><b>${s.boss ? "" : (i + 1) + ". "}${esc(s.name)}</b><span>${open ? s.topic : s.boss ? "Beat every level to open the boss" : "Locked · ask your teacher for the code word"}</span></div>
+        <div class="st">${st ? "⭐".repeat(st) + "<span style='opacity:.25'>" + "⭐".repeat(3 - st) + "</span>" : ""}</div>
+      </button>`;
+    }).join("")}
+  </div>
+  <div style="margin-top:16px" class="card">${codeBlock()}</div>
+  <div class="foot"><button class="linkbtn" id="toTitle">Change name / hero</button></div>`;
+  bindTop(); bindCode();
+  document.querySelectorAll(".stage").forEach(b => b.onclick = () => {
+    sfx.tap(); const i = +b.dataset.i;
+    isOpen(i) ? startBattle(i) : STAGES[i].boss ? sfx.bad() : showUnlock(i);
+  });
+  document.getElementById("toTitle").onclick = showTitle;
+}
+
+function showUnlock(i) {
+  const s = STAGES[i];
+  app.innerHTML = topbar(true) + `
+  <div class="card center">
+    <div style="font-size:64px">🔒</div>
+    <h2 style="margin:6px 0">${s.boss ? "" : "Level " + (i + 1) + ": "}${esc(s.name)}</h2>
+    <p style="font-size:18px;color:var(--muted);margin:6px 0 14px">Type the <b>code word</b> from your teacher.</p>
+    <input id="cw" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="CODE WORD"
+      style="width:100%;max-width:340px;font:inherit;font-size:26px;text-align:center;text-transform:uppercase;letter-spacing:3px;padding:12px;border:3px solid #d5e4e8;border-radius:14px;outline:none">
+    <div id="cwmsg" style="min-height:28px;margin:10px 0;font-weight:600;color:var(--bad)"></div>
+    <button class="btn green" id="cwgo">🔓 UNLOCK</button>
+  </div>`;
+  bindTop();
+  const inp = document.getElementById("cw"), msg = document.getElementById("cwmsg");
+  const tryIt = () => {
+    if (hashWord(inp.value) === s.lock) {
+      save.unlocked[s.id] = true; persist(); sfx.win(); confetti(); startBattle(i);
+    } else {
+      sfx.bad(); msg.textContent = "Not the right code word. Ask your teacher!";
+      inp.classList.remove("hurt"); void inp.offsetWidth; inp.classList.add("hurt");
+    }
+  };
+  document.getElementById("cwgo").onclick = tryIt;
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") tryIt(); });
+}
+
+/* ---------- battle ---------- */
+let B = null;
+const prep = q => Object.assign({}, q, { opts: shuffle([q.a].concat(q.wrong)) });
+
+function startBattle(i) {
+  const st = STAGES[i];
+  const picked = shuffle(st.build()).slice(0, st.count).map(prep);
+  B = { i, st, queue: picked, hp: picked.length, max: picked.length, hearts: 3, lost: 0, streak: 0, best: 0, correct: 0, missed: [], xpGain: 0, locked: false };
+  renderBattle();
+}
+
+function heartsStr() { return "❤️".repeat(B.hearts) + "🖤".repeat(3 - B.hearts); }
+
+function renderBattle() {
+  const q = B.queue[0], st = B.st;
+  app.innerHTML = topbar(true) + `
+  <div class="arena" id="arena" style="background:${st.bg}">
+    <div class="combo" id="combo">🔥 COMBO x${B.streak}</div>
+    <div class="enemy" id="enemy">
+      <div class="ename">${st.boss ? "👑 " : ""}${st.enemy}</div>
+      <div class="hpbar"><i id="hpfill" style="width:${B.hp / B.max * 100}%"></i></div>
+      <div class="center"><span class="sprite" id="foe">${st.foe}</span></div>
+    </div>
+    <div class="row">
+      <div class="hero"><span class="sprite" id="me">${esc(save.hero)}</span></div>
+      <div class="hearts" id="hearts">${heartsStr()}</div>
+    </div>
+    <span class="fx" id="fx">💥</span>
+  </div>
+  <div class="card qcard">
+    <p class="qtext">${esc(q.q)}</p>
+    <div class="qsub">${esc(q.sub || "")}</div>
+    <div class="opts" id="opts">
+      ${q.opts.map((o, k) => `<button class="opt" data-o="${k}">${esc(o)}</button>`).join("")}
+    </div>
+    <div id="fb"></div>
+  </div>`;
+  bindTop();
+  B.locked = false;
+  document.querySelectorAll(".opt").forEach(b => b.onclick = () => answer(b));
+}
+
+function shootFx(ok) {
+  const fx = document.getElementById("fx"), arena = document.getElementById("arena");
+  const me = document.getElementById("me").getBoundingClientRect(), foe = document.getElementById("foe").getBoundingClientRect(), ar = arena.getBoundingClientRect();
+  const from = ok ? me : foe, to = ok ? foe : me;
+  fx.textContent = ok ? "⚡" : "💢";
+  fx.style.left = (from.left - ar.left + from.width / 2 - 20) + "px";
+  fx.style.top = (from.top - ar.top + from.height / 2 - 20) + "px";
+  fx.style.setProperty("--dx", (to.left - from.left) + "px");
+  fx.style.setProperty("--dy", (to.top - from.top) + "px");
+  fx.classList.remove("shoot"); void fx.offsetWidth; fx.classList.add("shoot");
+  const t = document.getElementById(ok ? "enemy" : "me");
+  t.classList.remove("hit", "hurt"); void t.offsetWidth; t.classList.add(ok ? "hit" : "hurt");
+}
+
+function answer(btn) {
+  if (B.locked) return;
+  B.locked = true;
+  const q = B.queue[0], pick = q.opts[+btn.dataset.o], ok = pick === q.a;
+  document.querySelectorAll(".opt").forEach(b => {
+    b.disabled = true;
+    if (q.opts[+b.dataset.o] === q.a) b.classList.add("ok");
+  });
+  const fb = document.getElementById("fb");
+  if (ok) {
+    B.hp--; B.streak++; B.correct++; B.best = Math.max(B.best, B.streak);
+    B.xpGain += 10 + (B.streak >= 3 ? 5 : 0);
+    B.queue.shift();
+    sfx.good(); shootFx(true);
+    document.getElementById("hpfill").style.width = (B.hp / B.max * 100) + "%";
+    const c = document.getElementById("combo"); c.textContent = "🔥 COMBO x" + B.streak; c.classList.toggle("on", B.streak >= 2);
+    fb.innerHTML = `<div class="fb ok">✔ Direct hit! ${esc(q.why || "")}</div>`;
+    const mine = B; setTimeout(() => { if (B !== mine || !document.getElementById("opts")) return; B.hp <= 0 ? endBattle(true) : renderBattle(); }, B.hp <= 0 ? 900 : 1300);
+  } else {
+    btn.classList.add("no");
+    B.hearts--; B.lost++; B.streak = 0;
+    if (!B.missed.some(m => m.q === q.q)) B.missed.push(q);
+    B.queue.push(prep(B.queue.shift()));
+    sfx.bad(); shootFx(false);
+    document.getElementById("hearts").textContent = heartsStr();
+    document.getElementById("combo").classList.remove("on");
+    fb.innerHTML = `<div class="fb no">✘ Ouch! The answer is “${esc(q.a)}”. ${esc(q.why || "")}</div>
+      <div class="center" style="margin-top:12px"><button class="btn green" id="nx">${B.hearts <= 0 ? "Continue" : "Next ▶"}</button></div>`;
+    document.getElementById("nx").onclick = () => { sfx.tap(); B.hearts <= 0 ? endBattle(false) : renderBattle(); };
+  }
+}
+
+function confetti() {
+  const box = document.createElement("div"); box.className = "confetti";
+  const bits = ["⭐","🎉","🏆","⚔️","💎","🎊","🔥","👑"];
+  for (let i = 0; i < 36; i++) {
+    const e = document.createElement("i");
+    e.textContent = bits[i % bits.length];
+    e.style.left = Math.random() * 100 + "vw";
+    e.style.animationDuration = (2.2 + Math.random() * 2) + "s";
+    e.style.animationDelay = (Math.random() * .8) + "s";
+    box.appendChild(e);
+  }
+  document.body.appendChild(box); setTimeout(() => box.remove(), 5500);
+}
+
+function endBattle(won) {
+  const st = B.st;
+  const before = levelInfo(save.xp).lvl;
+  let stars = 0;
+  if (won) {
+    stars = B.lost === 0 ? 3 : B.lost === 1 ? 2 : 1;
+    save.stars[st.id] = Math.max(save.stars[st.id] || 0, stars);
+    save.xp += B.xpGain + stars * 10;
+  } else {
+    save.xp += Math.round(B.xpGain / 2);
+  }
+  persist();
+  const L = levelInfo(save.xp), leveled = L.lvl > before;
+  won ? sfx.win() : sfx.lose();
+  if (won && (st.boss || leveled)) confetti();
+  const next = STAGES[B.i + 1];
+  const finalWin = won && st.boss;
+  app.innerHTML = topbar(false) + `
+  <div class="card res">
+    <div class="big">${won ? (finalWin ? "🏆" : "🎉") : "💀"}</div>
+    <h2>${won ? (finalWin ? "QUEST COMPLETE!" : "Enemy defeated!") : "You were defeated!"}</h2>
+    <div>${won ? esc(st.enemy) + " is gone." : esc(st.enemy) + " is too strong... for now."}</div>
+    ${won ? `<div class="stars">${"⭐".repeat(stars)}<span style="opacity:.2">${"⭐".repeat(3 - stars)}</span></div>` : ""}
+    <div class="stat"><span>✔ ${B.correct} correct</span><span>🔥 best combo ${B.best}</span><span>+${won ? B.xpGain + stars * 10 : Math.round(B.xpGain / 2)} XP</span></div>
+    ${leveled ? `<div class="lvl">⬆ LEVEL UP! You are now a ${esc(L.title)}</div>` : ""}
+    ${finalWin ? `<p style="font-size:19px">${esc(save.name)}, you beat the Quest King!</p>` : ""}
+    ${B.missed.length ? `<div class="missed"><h3>📖 Review these:</h3><ul>${B.missed.map(m => `<li><b>${esc(m.a)}</b><br><small>${esc(m.q)}</small></li>`).join("")}</ul></div>` : (won ? `<p>🌟 Perfect battle: no mistakes!</p>` : "")}
+    ${won ? codeBlock() : ""}
+    <div class="btnrow">
+      ${won && next && isOpen(B.i + 1) ? `<button class="btn green" id="nextStage">Next: ${esc(next.name)} ▶</button>` : ""}
+      ${won && next && !isOpen(B.i + 1) ? `<div style="width:100%;font-weight:600;color:#7a5600">🔒 ${next.boss ? "Beat every level to open the boss." : "The next level opens when your teacher gives you the code word."}</div>` : ""}
+      <button class="btn" id="again">${won ? "Play again" : "Try again"}</button>
+      <button class="btn ghost" style="color:var(--ink);border-color:#bcd" id="toMap">Map</button>
+    </div>
+  </div>`;
+  bindTop(); bindCode();
+  document.getElementById("again").onclick = () => { sfx.tap(); startBattle(B.i); };
+  document.getElementById("toMap").onclick = () => { sfx.tap(); showMap(); };
+  const ns = document.getElementById("nextStage"); if (ns) ns.onclick = () => { sfx.tap(); startBattle(B.i + 1); };
+}
+
+/* go */
+addEventListener("hashchange", () => location.reload());
+if (!GAME) app.innerHTML = `<div class="title-wrap"><div class="logo">🧭</div><h1>No game here</h1><p class="sub">This link is missing its questions. Ask your teacher to send it again.</p><a style="color:#fff" href="${SITE}">Make your own quest</a></div>`;
+else { document.title = GAME.t; save.name ? showMap() : showTitle(); }
+</script>
+</body>
+</html>
