@@ -17,7 +17,7 @@
 <main>
 <div class="hero">
 <h1>Quest Maker</h1>
-<p class="lead">Type your words. Get a battle game. Students answer to attack the monster, and send you a score code when they win.</p>
+<p class="lead">Type your words. Get a battle game. Students answer to attack the monster, and send you a score code when they win. Paste the codes back here to score the class.</p>
 <div class="row" style="margin-top:24px"><button class="btn" type="button" data-do="play">Play this example</button></div>
 </div>
 
@@ -47,9 +47,34 @@
 <p class="muted">The whole game is inside the link, so nothing is uploaded. If you change your words, copy the link again. The download is one file that plays offline.</p>
 </section>
 
+<section id="scores">
+<h2>Score your students</h2>
+<p class="muted">When students win a level, the game gives them a score code. Collect the codes, paste them here, and get a score for each student.</p>
+<h3>With Google Classroom</h3>
+<ol class="steps">
+<li>In Classwork, click Create &gt; Question and choose Short answer. Ask: "What is your score code?"</li>
+<li>Paste the student link into the instructions. Turn off the option that lets students see each other's answers, then post it.</li>
+<li>Students play, press Copy code, and paste it as their answer.</li>
+<li>Open the question to see every answer on one page. Select it all, copy it, and paste it below. Extra text is fine. This tool finds the codes.</li>
+</ol>
+<div class="maker">
+<label>Student codes<textarea id="codes" rows="6" spellcheck="false" placeholder="ANN-333-420-WHX"></textarea></label>
+<div class="two">
+<label>Score by<select id="by"><option value="stars">Stars (fewer mistakes, higher score)</option><option value="done">Levels finished (every win counts the same)</option></select></label>
+<label>Score out of<input id="max" type="number" min="1" max="1000" value="10" inputmode="numeric"></label>
+</div>
+</div>
+<div class="row"><button class="btn ghost" type="button" id="sample">Try sample codes</button><button class="btn" type="button" id="tsv" hidden>Copy for a spreadsheet</button></div>
+<p class="status" id="smsg" role="status"></p>
+<div class="scroll" id="table"></div>
+<details><summary>I want AI to make the score list</summary><p class="muted">You can. Copy this prompt into any AI chatbot and add the codes. AI can make mistakes and can't reliably tell if a code was changed, so the box above is safer for real scores. Use nicknames or class numbers, not full names.</p><button class="btn ghost" type="button" id="aiscore" style="margin-top:12px">Copy AI scoring prompt</button><p class="status" id="asmsg" role="status"></p></details>
+<details><summary>How do I read a code?</summary><p class="muted"><code>MAI-323-380-237</code> means Mai got 3 stars on level 1, 2 stars on level 2 and 3 stars on the boss, with 380 points. The last part is a check that shows if someone changed the code. 3 stars means no mistakes, 2 means one, 1 means two, and 0 means not finished yet.</p></details>
+<details><summary>Can students cheat?</summary><p class="muted">The check catches a code that was edited by hand, but a student could still send a friend's code or play again until it is perfect. Use it for practice and classwork, not for exams.</p></details>
+<p class="muted" style="margin-top:12px">Codes are read in this browser. They are not saved or sent anywhere.</p>
+</section>
+
 <section>
 <h2>Good to know</h2>
-<details><summary>What is the score code?</summary><p class="muted">It looks like <code>ANN-3203-180-X7K</code>: name, stars for each level (boss last), points, and a check. Students paste it wherever you collect work.</p></details>
 <details><summary>Why add a code word?</summary><p class="muted">A code word keeps a level locked until you teach it. Share the word at the end of the lesson. It is a simple classroom lock, not real security.</p></details>
 <details><summary>Can AI write the lines for me?</summary><p class="muted">Yes. Copy this prompt into any AI chatbot, add your lesson, and paste the lines it gives you into a level. Check them before class.</p><button class="btn ghost" type="button" id="ai" style="margin-top:12px">Copy AI prompt</button><p class="status" id="aimsg" role="status"></p></details>
 </section>
@@ -128,7 +153,28 @@ $('add').onclick=function(){addLevel({});keep()};
 var sure=0;$('clear').onclick=function(){var b=this;if(!sure){b.textContent='Erase it all? Tap again';sure=setTimeout(function(){sure=0;b.textContent='Clear everything'},3500);return}
   clearTimeout(sure);sure=0;b.textContent='Clear everything';fill({t:'',l:[{}]});keep();$('title').focus()};
 $('ai').onclick=function(){copy(AI,function(){$('aimsg').textContent='Copied. Paste it into your AI chatbot.'},function(){$('aimsg').textContent='Copy was blocked by this browser.'})};
+var AIS='Make a score table from the student game codes below.\n\nHow to read a code, for example MAI-323-380-237:\n- MAI is the name.\n- 323 is the stars for each level, from 0 to 3. The last number is the boss if the game has 2 or more levels.\n- 380 is points. 237 is a check. Ignore both for the score.\n\nScore = total stars / (number of levels x 3) x 10. Round to 1 decimal place.\nExample: 323 is 8 stars out of 9, so the score is 8.9.\n\nMake a table with: Name, Stars, Score out of 10. Sort by name. List any line you could not read. If a name appears twice, show both and tell me. Do not guess or add students.\n\nCodes:\n[paste the codes here]';
+$('aiscore').onclick=function(){copy(AIS,function(){$('asmsg').textContent='Copied. Paste it into your AI chatbot and add the codes.'},function(){$('asmsg').textContent='Copy was blocked by this browser.'})};
 $('form').oninput=keep;$('form').onsubmit=function(e){e.preventDefault()};
+// score reader
+function check(b){var h=7;for(var i=0;i<b.length;i++)h=(h*31+b.charCodeAt(i))%46656;return h.toString(36).toUpperCase().padStart(3,'0')}
+function read(){
+  var t=$('codes').value.toUpperCase().replace(/[\u2010-\u2015\u2212]/g,'-').replace(/\s*-\s*/g,'-'),m,rx=/(?:^|[^A-Z0-9-])([A-Z0-9]{1,10})-([0-3]{1,13})-(\d{1,7})-([A-Z0-9]{3})(?![A-Z0-9-])/g,out=[],seen={};
+  while(m=rx.exec(t)){var st=m[2].split('').map(Number);out.push({n:m[1],st:st,xp:+m[3],ok:check(m[1]+'-'+m[2]+'-'+m[3])===m[4]});rx.lastIndex--}
+  var max=Math.min(1000,Math.max(1,+$('max').value||10)),by=$('by').value;
+  out.forEach(function(o){seen[o.n]=(seen[o.n]||0)+1;var got=by==='stars'?o.st.reduce(function(a,b){return a+b},0)/(3*o.st.length):o.st.filter(Boolean).length/o.st.length;o.score=Math.round(got*max*10)/10;o.max=max});
+  out.forEach(function(o){o.note=!o.ok?'Code was changed':seen[o.n]>1?'Same name twice':''});
+  return out.sort(function(a,b){return a.n.localeCompare(b.n)});
+}
+function score(){
+  var a=read(),bad=a.filter(function(o){return !o.ok}).length;$('tsv').hidden=!a.length;
+  $('smsg').textContent=a.length?a.length+(a.length===1?' code':' codes')+' read.'+(bad?' '+bad+' may have been changed.':''):$('codes').value.trim()?'No codes found. A code looks like ANN-333-420-WHX':'';
+  $('table').replaceChildren.apply($('table'),!a.length?[]:[el('table',{},[el('thead',{},[el('tr',{},['Name','Score','Stars','Points','Note'].map(function(x){return el('th',{textContent:x,scope:'col'})}))]),
+    el('tbody',{},a.map(function(o){return el('tr',{},[el('td',{textContent:o.n}),el('td',{className:'sc',textContent:o.ok?o.score+' / '+o.max:'?'}),el('td',{textContent:o.st.join(' ')}),el('td',{textContent:o.xp}),el('td',{className:o.ok?'':'badc',textContent:o.note})])}))])]);
+}
+$('codes').oninput=$('max').oninput=$('by').onchange=score;
+$('sample').onclick=function(){$('codes').value='ANN-333-420-WHX\nBEN-210-155-S5O\nMAI-323-380-237';score()};
+$('tsv').onclick=function(){copy([['Name','Score','Out of','Stars','Points','Note']].concat(read().map(function(o){return[o.n,o.ok?o.score:'',o.max,o.st.join(' '),o.xp,o.note]})).map(function(x){return x.join('\t')}).join('\n'),function(){$('smsg').textContent='Copied. Paste it into Google Sheets or Excel.'},function(){$('smsg').textContent='Copy was blocked by this browser.'})};
 var mine=null;try{mine=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 fill(mine&&mine.l&&mine.l.length?mine:EX);label();
 })();
