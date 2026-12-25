@@ -23,7 +23,14 @@
 #num{font:800 clamp(130px,30vh,300px)/1 var(--display);color:var(--accent);font-variant-numeric:tabular-nums}
 #num.idle{color:var(--muted)}
 .big{font-size:22px;min-height:60px;padding:0 34px}
-#teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;width:100%;text-align:left}
+.hint{font-size:18px;margin-bottom:14px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;width:100%;align-items:center}
+.scan{background:#fff;color:#111;border-radius:14px;padding:14px;display:grid;gap:8px;justify-items:center;text-align:center;line-height:1.3}
+.scan button{border:0;background:none;padding:0;cursor:zoom-in;width:100%}
+.scan svg{width:100%;height:auto;display:block}
+.scan span{font-size:14px}
+@media(max-width:800px){.split{grid-template-columns:minmax(0,1fr)}.scan{max-width:300px;justify-self:center}}
+#teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;width:100%;text-align:left}
 .team{border-radius:12px;padding:14px 16px;color:#111}
 .team h3{font:800 20px var(--display);margin-bottom:6px}
 .team p{margin:0;display:flex;flex-wrap:wrap;gap:4px 14px;font:700 28px/1.2 var(--display);font-variant-numeric:tabular-nums}
@@ -52,14 +59,15 @@ dialog h2{margin:0 0 6px}
 <main>
 <h1 style="font-size:32px;margin-bottom:18px">Class Randomizer</h1>
 <div class="bar">
-<div class="tabs" role="group" aria-label="What to do"><button id="tp">Pick a student</button><button id="tt">Make teams</button></div>
+<div class="tabs" role="group" aria-label="What to do"><button id="tt">Make teams</button><button id="tp">Pick a student</button></div>
 <div class="step"><span>Students</span><button data-s="n" data-d="-1" aria-label="Fewer students">−</button><output id="n"></output><button data-s="n" data-d="1" aria-label="More students">+</button></div>
 <div class="step" id="kbox"><span>Teams</span><button data-s="k" data-d="-1" aria-label="Fewer teams">−</button><output id="k"></output><button data-s="k" data-d="1" aria-label="More teams">+</button></div>
 <div class="row"><button class="tool" id="snd"></button><button class="tool" id="full">Full screen</button></div>
 </div>
+<p id="hint" class="hint"></p>
 <div id="stage">
-<div id="pick" style="display:contents"><div id="num" class="idle" role="status">?</div><p id="left" class="muted"></p><div class="row" style="justify-content:center"><button class="btn big" id="go">Pick a number</button><button class="btn ghost" id="again">Start again</button></div></div>
-<div id="team" style="display:contents"><div id="teams"></div><div class="row" style="justify-content:center"><button class="btn big" id="mix">Make teams</button><button class="btn ghost" id="show">Show QR code</button></div></div>
+<div id="pick" style="display:contents"><div id="num" class="idle" role="status">?</div><p id="left" class="muted"></p><div class="row" style="justify-content:center"><button class="btn big" id="go">Pick a student</button><button class="btn ghost" id="again">Start again</button></div></div>
+<div id="team" style="display:contents"><div class="split"><div id="teams"></div><div class="scan" id="scan"><strong>Students: scan to find your team</strong><button id="show" aria-label="Make the QR code bigger"></button><span>Click the code to make it bigger</span><span class="warn" id="qw2" hidden>Works after the site is online.</span></div></div><button class="btn big" id="mix">Mix the teams again</button></div>
 </div>
 <section>
 <h2>Who is absent?</h2>
@@ -68,7 +76,7 @@ dialog h2{margin:0 0 6px}
 </section>
 <section>
 <h2>How the QR code works</h2>
-<p class="muted">Students scan it, tap their class number and see their team. No names, no sign-in, and nothing is sent back, so it can't tell you who scanned. New teams need a new scan.</p>
+<p class="muted">Choose Make teams and the QR code appears next to the teams. Students scan it, tap their class number and see their team. No names, no sign-in, and nothing is sent back, so it can't tell you who scanned. New teams need a new scan.</p>
 </section>
 </main>
 <footer>Made by <a href="https://x.com/jridefast" target="_blank" rel="noopener">@jridefast Labs</a>. Directed by a teacher. Claude wrote the code.</footer>
@@ -77,7 +85,7 @@ dialog h2{margin:0 0 6px}
 <script src="/assets/qrcode.js"></script>
 <script>
 (function(){
-var $=function(i){return document.getElementById(i)},KEY='random_v1',MAX=60,MAXK=10;
+var $=function(i){return document.getElementById(i)},KEY='random_v2',MAX=60,MAXK=10;
 var COL=['#ff8a80','#80d8ff','#ffd54f','#a5e6a8','#d7b3ff','#ffb066','#7fd6cb','#ff9ecb','#d3e28a','#c3ced4'];
 function el(t,a,k){var e=document.createElement(t);for(var p in a||{})p in e?e[p]=a[p]:e.setAttribute(p,a[p]);(k||[]).forEach(function(c){e.append(c)});return e}
 // The same seed always gives the same teams, on the big screen and on every phone.
@@ -102,24 +110,28 @@ if(location.hash.length>1){
 }
 
 /* ---------- big screen ---------- */
-var S={m:'p',n:30,k:5,a:[],used:[],last:0,s:null,snd:true};
+var S={m:'t',n:30,k:5,a:[],used:[],last:0,s:null,snd:true};
 try{var o=JSON.parse(localStorage.getItem(KEY));if(o&&o.n)S=Object.assign(S,o)}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 var ac,busy=false;
 function beep(f,d,at){if(!S.snd)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();var t=ac.currentTime+(at||0),o=ac.createOscillator(),v=ac.createGain();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.15,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 function ding(){[523,659,784].forEach(function(f,i){beep(f,.25,i*.09)})}
 function bag(){return here(S.n,S.a).filter(function(x){return S.used.indexOf(x)<0})}
+function seed(){return crypto.getRandomValues(new Uint32Array(1))[0]}
+function code(){var q=qrcode(0,'M');q.addData((local?'https://droplesson.app/random/':location.origin+location.pathname)+pack(S));q.make();return q.createSvgTag({cellSize:8,margin:16,scalable:true})}
+var local=/^(localhost|127\.|\[)/.test(location.hostname)||location.protocol==='file:';
 function draw(){
-  var all=here(S.n,S.a),b=bag(),p=S.m==='p';
+  var all=here(S.n,S.a),b=bag(),p=S.m==='p';if(S.s===null)S.s=seed();
+  $('hint').textContent=p?'Picks one class number at random. For the QR code, choose Make teams.':'Sorts class numbers into random teams. Students scan the QR code to see their team.';
   S.k=Math.max(2,Math.min(S.k,MAXK,Math.max(2,all.length)));
   $('n').textContent=S.n;$('k').textContent=S.k;$('kbox').hidden=p;
   $('tp').setAttribute('aria-pressed',p);$('tt').setAttribute('aria-pressed',!p);
   $('pick').style.display=p?'contents':'none';$('team').style.display=p?'none':'contents';
   $('num').textContent=S.last||'?';$('num').className=S.last?'':'idle';
   $('left').textContent=!all.length?'Everyone is absent.':b.length?b.length+' of '+all.length+' left. Nobody is picked twice.':'Everyone has had a turn.';
-  $('go').textContent=b.length||!all.length?'Pick a number':'Start again';$('go').disabled=!all.length;$('again').hidden=!S.used.length||!b.length;
-  var ok=S.s!==null&&all.length>1;$('show').hidden=!ok;$('mix').textContent=ok?'Mix again':'Make teams';$('mix').disabled=all.length<2;
-  $('teams').replaceChildren.apply($('teams'),ok?deal(S).map(function(t,i){return el('div',{className:'team',style:'background:'+COL[i]},[el('h3',{textContent:'Team '+(i+1)}),el('p',{},t.map(function(x){return el('span',{textContent:x})}))])}):[el('p',{className:'muted',style:'text-align:center;font-size:20px',textContent:all.length+' students, '+S.k+' teams. Ready when you are.'})]);
+  $('go').textContent=b.length||!all.length?'Pick a student':'Start again';$('go').disabled=!all.length;$('again').hidden=!S.used.length||!b.length;
+  var ok=all.length>1;$('scan').hidden=!ok;$('mix').disabled=!ok;$('qw2').hidden=!local;if(ok&&!p)$('show').innerHTML=code();
+  $('teams').replaceChildren.apply($('teams'),ok?deal(S).map(function(t,i){return el('div',{className:'team',style:'background:'+COL[i]},[el('h3',{textContent:'Team '+(i+1)}),el('p',{},t.map(function(x){return el('span',{textContent:x})}))])}):[el('p',{className:'muted',style:'text-align:center;font-size:20px',textContent:'You need at least 2 students to make teams.'})]);
   $('abs').replaceChildren.apply($('abs'),Array.from({length:S.n},function(_,i){var x=i+1,off=S.a.indexOf(x)>=0;return el('button',{type:'button',textContent:x,'aria-pressed':off,'aria-label':'Number '+x+(off?', absent':', here'),onclick:function(){if(busy)return;if(off)S.a=S.a.filter(function(y){return y!==x});else S.a.push(x);S.s=null;if(S.last===x)S.last=0;draw();$('abs').children[i].focus()}})}));
   $('snd').textContent=S.snd?'Sound on':'Sound off';save();
 }
@@ -135,8 +147,8 @@ $('go').onclick=function(){
   if(b.length<2||matchMedia('(prefers-reduced-motion:reduce)').matches)return end();
   busy=true;$('num').className='idle';(function spin(){if(i++>16)return end();$('num').textContent=b[Math.floor(Math.random()*b.length)];beep(300+i*22,.05);setTimeout(spin,45+i*7)})();
 };
-$('mix').onclick=function(){S.s=crypto.getRandomValues(new Uint32Array(1))[0];draw();ding()};
-$('show').onclick=function(){var local=/^(localhost|127\.|\[)/.test(location.hostname)||location.protocol==='file:',q=qrcode(0,'M');q.addData((local?'https://droplesson.app/random/':location.origin+location.pathname)+pack(S));q.make();$('qr').innerHTML=q.createSvgTag({cellSize:8,margin:16,scalable:true});$('qw').hidden=!local;$('qd').showModal()};
+$('mix').onclick=function(){S.s=seed();draw();ding()};
+$('show').onclick=function(){$('qr').innerHTML=code();$('qw').hidden=!local;$('qd').showModal()};
 $('qx').onclick=function(){$('qd').close()};
 $('snd').onclick=function(){S.snd=!S.snd;draw()};
 $('full').onclick=function(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(function(){})};
