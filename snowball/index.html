@@ -39,7 +39,9 @@ h2{font-size:clamp(34px,5.4vw,80px);line-height:1.05}
 .starters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(1200px,90vw);text-align:left}
 #twist{font-size:clamp(28px,4vw,60px);line-height:1.15;width:min(1100px,90vw);min-height:3.2em;display:grid;place-items:center}
 .row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center}
-.site{font-size:15px;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center}
+.site{font-size:15px;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-between;align-items:center}
+.site #teach{margin-left:auto}
+.title .site #teach{font-size:18px;font-weight:700;min-height:46px;padding:6px 18px;border-radius:14px;background:#fff;border:2px solid var(--ink);text-decoration:none}
 .site a{color:var(--ink);padding:2px 0}
 .site button{font-size:inherit;font-weight:500;min-height:0;padding:2px 10px;border-radius:8px;box-shadow:none;background:#dff3ff;text-decoration:underline}
 main{padding-bottom:6px}
@@ -59,6 +61,7 @@ dialog button.go{background:var(--red);font-size:18px}
 @media(max-width:760px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.starters{grid-template-columns:minmax(0,1fr)}
 header,header .row{gap:8px;justify-content:center}header button,header .card{font-size:15px;min-height:44px;padding:.4em .8em;border-radius:14px;box-shadow:none}
 main{gap:8px;padding-top:10px}.steps{gap:8px}.steps .card{padding:.5em .6em;border-radius:18px;font-size:16px;line-height:1.25}.steps .big{font-size:34px}.rules{font-size:16px;padding:.5em .8em}h2{font-size:30px}
+.site #teach{margin:0 auto}.title .site #teach{order:-1;margin:0 auto 4px 0}
 .site a,.site button{display:inline-flex;align-items:center;min-height:44px}.site{gap:0 14px}
 .starters{gap:8px}.starters .card{padding:.55em .8em;border-radius:18px;font-size:17px}
 dialog textarea{height:130px}dialog .row{gap:8px}dialog button,dialog button.go{font-size:16px;min-height:44px;padding:.3em .7em}}
@@ -121,7 +124,7 @@ dialog textarea{height:130px}dialog .row{gap:8px}dialog button,dialog button.go{
 </div>
 
 <footer><button id="back">← Back</button><span id="dots" aria-hidden="true"></span><button class="go" id="next">Next →</button></footer>
-<p class="site"><a id="home" href="/">← All DropLesson tools</a><button id="teach">⚙️ Edit questions / download</button><span>Made by <a href="https://x.com/jridefast" target="_blank" rel="noopener">@jridefast Labs</a>. Directed and tested by a teacher. Claude wrote the code.</span></p>
+<p class="site"><a id="home" href="/">← All DropLesson tools</a><span>Made by <a href="https://x.com/jridefast" target="_blank" rel="noopener">@jridefast Labs</a>. Directed and tested by a teacher. Claude wrote the code.</span><button id="teach">⚙️ Edit questions / download</button></p>
 </main>
 <dialog id="panel" aria-labelledby="ptitle">
 <form id="pform">
@@ -188,7 +191,7 @@ function stop(){clearInterval(tick);tick=null;storm=0}
 function reset(){stop();$("c1").textContent="2:00";$("b1").textContent="▶ Start";$("c2").textContent="0:30";$("c2").classList.remove("hot","word");$("fightmsg").textContent="⚪ Snowballs ready?";$("b2").textContent="🤾 FIGHT!";$("b2").disabled=false;$("twist").textContent="🎲 Press the button. How will you answer?"}
 function run(n,el,done){stop();const end=Date.now()+n*1000;let prev=n;el.textContent=fmt(n);
  tick=setInterval(()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));if(s===prev)return;prev=s;el.textContent=fmt(s);if(s<=5&&s>0){el.classList.add("hot");beep(660)}if(!s){stop();el.classList.remove("hot");done()}},100)}
-function show(i){at=Math.max(0,Math.min(secs.length-1,i));reset();secs.forEach((s,k)=>s.classList.toggle("on",k===at));$("back").style.visibility=at?"visible":"hidden";$("next").style.visibility=at<secs.length-1?"visible":"hidden";$("next").textContent=at?"Next →":"Let's play! →";$("dots").textContent=secs.map((_,k)=>k===at?"⛄":"⚪").join(" ");if(at===5)fan()}
+function show(i){at=Math.max(0,Math.min(secs.length-1,i));document.body.classList.toggle("title",!at);reset();secs.forEach((s,k)=>s.classList.toggle("on",k===at));$("back").style.visibility=at?"visible":"hidden";$("next").style.visibility=at<secs.length-1?"visible":"hidden";$("next").textContent=at?"Next →":"Let's play! →";$("dots").textContent=secs.map((_,k)=>k===at?"⛄":"⚪").join(" ");if(at===5)fan()}
 function ideas(){const a=Q;$("starters").replaceChildren(...[0,1,2,3].slice(0,a.length).map(k=>{const d=document.createElement("div");d.className="card";d.textContent=a[(off+k)%a.length];return d}))}
 $("more").onclick=()=>{off=(off+4)%Q.length;ideas()};
 $("b1").onclick=()=>{if(tick){stop();$("c1").textContent="2:00";$("b1").textContent="▶ Start";return}$("b1").textContent="↺ Reset";run(120,$("c1"),()=>{fan();$("c1").textContent="Crumple it!";$("b1").textContent="↺ Reset"})};
