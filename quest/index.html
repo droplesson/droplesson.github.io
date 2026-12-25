@@ -53,9 +53,9 @@
 <h3>With Google Classroom</h3>
 <ol class="steps">
 <li>In Classwork, click Create &gt; Question and choose Short answer. Ask: "What is your score code?"</li>
-<li>Paste the student link into the instructions. Turn off the option that lets students see each other's answers, then post it.</li>
-<li>Students play, press Copy code, and paste it as their answer.</li>
-<li>Open the question to see every answer on one page. Select it all, copy it, and paste it below. Extra text is fine. This tool finds the codes.</li>
+<li>Click <strong>Copy student link</strong> above and paste the link into the Instructions box. Turn off <strong>Students can reply to each other</strong>, so nobody can see or copy another student's code. Then post it.</li>
+<li>Students play, press Copy code, and paste it as their answer. The code appears after they win a level.</li>
+<li>Open the question and go to <strong>Student answers</strong>. Select the whole page, copy it, and paste it below. Extra text is fine. This tool finds the codes.</li>
 </ol>
 <div class="maker">
 <label>Student codes<textarea id="codes" rows="6" spellcheck="false" placeholder="ANN-333-420-WHX"></textarea></label>
@@ -67,7 +67,7 @@
 <div class="row"><button class="btn ghost" type="button" id="sample">Try sample codes</button><button class="btn" type="button" id="tsv" hidden>Copy for a spreadsheet</button></div>
 <p class="status" id="smsg" role="status"></p>
 <div class="scroll" id="table"></div>
-<details><summary>I want AI to make the score list</summary><p class="muted">You can. Copy this prompt into any AI chatbot and add the codes. AI can make mistakes and can't reliably tell if a code was changed, so the box above is safer for real scores. Use nicknames or class numbers, not full names.</p><button class="btn ghost" type="button" id="aiscore" style="margin-top:12px">Copy AI scoring prompt</button><p class="status" id="asmsg" role="status"></p></details>
+<details><summary>I want AI to make the score list</summary><p class="muted">You can. Copy this prompt into any AI chatbot and add the codes. AI can make mistakes and can't reliably tell if a code was changed, so the box above is safer for real scores. The prompt scores by stars, out of 10. To use another total, change each 10 in the prompt before you send it. Use nicknames or class numbers, not full names.</p><button class="btn ghost" type="button" id="aiscore" style="margin-top:12px">Copy AI scoring prompt</button><p class="status" id="asmsg" role="status"></p></details>
 <details><summary>How do I read a code?</summary><p class="muted"><code>MAI-323-380-237</code> means Mai got 3 stars on level 1, 2 stars on level 2 and 3 stars on the boss, with 380 points. The last part is a check that shows if someone changed the code. 3 stars means no mistakes, 2 means one, 1 means two, and 0 means not finished yet.</p></details>
 <details><summary>Can students cheat?</summary><p class="muted">The check catches a code that was edited by hand, but a student could still send a friend's code or play again until it is perfect. Use it for practice and classwork, not for exams.</p></details>
 <p class="muted" style="margin-top:12px">Codes are read in this browser. They are not saved or sent anywhere.</p>
@@ -153,7 +153,7 @@ $('add').onclick=function(){addLevel({});keep()};
 var sure=0;$('clear').onclick=function(){var b=this;if(!sure){b.textContent='Erase it all? Tap again';sure=setTimeout(function(){sure=0;b.textContent='Clear everything'},3500);return}
   clearTimeout(sure);sure=0;b.textContent='Clear everything';fill({t:'',l:[{}]});keep();$('title').focus()};
 $('ai').onclick=function(){copy(AI,function(){$('aimsg').textContent='Copied. Paste it into your AI chatbot.'},function(){$('aimsg').textContent='Copy was blocked by this browser.'})};
-var AIS='Make a score table from the student game codes below.\n\nHow to read a code, for example MAI-323-380-237:\n- MAI is the name.\n- 323 is the stars for each level, from 0 to 3. The last number is the boss if the game has 2 or more levels.\n- 380 is points. 237 is a check. Ignore both for the score.\n\nScore = total stars / (number of levels x 3) x 10. Round to 1 decimal place.\nExample: 323 is 8 stars out of 9, so the score is 8.9.\n\nMake a table with: Name, Stars, Score out of 10. Sort by name. List any line you could not read. If a name appears twice, show both and tell me. Do not guess or add students.\n\nCodes:\n[paste the codes here]';
+var AIS='Make a score table from the student game codes below.\n\nHow to read a code, for example MAI-323-380-237:\n- MAI is the name.\n- 323 is the stars for each level, from 0 to 3. The last number is the boss if the game has 2 or more levels.\n- 380 is points. 237 is a check. Ignore both for the score.\n\nScore each student by stars, out of 10:\nScore = total stars / (number of levels x 3) x 10. Round to 1 decimal place.\nThe number of levels includes the boss. Count the digits in the stars part.\nExample: 323 has 3 digits, so it is 3 levels (2 levels and the boss). That is 8 stars out of 9, so the score is 8.9.\n\nMake a table with: Name, Stars, Score out of 10. Sort by name. List any line you could not read. If a name appears twice, show both and tell me. Do not guess or add students.\n\nCodes:\n[paste the codes here]';
 $('aiscore').onclick=function(){copy(AIS,function(){$('asmsg').textContent='Copied. Paste it into your AI chatbot and add the codes.'},function(){$('asmsg').textContent='Copy was blocked by this browser.'})};
 $('form').oninput=keep;$('form').onsubmit=function(e){e.preventDefault()};
 // score reader
