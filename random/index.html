@@ -23,13 +23,19 @@
 #num{font:800 clamp(130px,30vh,300px)/1 var(--display);color:var(--accent);font-variant-numeric:tabular-nums}
 #num.idle{color:var(--muted)}
 .big{font-size:22px;min-height:60px;padding:0 34px}
-.hint{font-size:18px;margin-bottom:14px}
+#host .top{padding:12px 0}
+#host h1{margin-bottom:12px!important}
+.under{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.hint{font-size:18px}
+#absbox{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+
 .split{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;width:100%;align-items:center}
 .scan{background:#fff;color:#111;border-radius:14px;padding:14px;display:grid;gap:8px;justify-items:center;text-align:center;line-height:1.3}
 .scan button{border:0;background:none;padding:0;cursor:zoom-in;width:100%}
 .scan svg{width:100%;height:auto;display:block}
 .scan span{font-size:14px}
-@media(max-width:800px){.split{grid-template-columns:minmax(0,1fr)}.scan{max-width:300px;justify-self:center}}
+@media(max-width:800px){.split{grid-template-columns:minmax(0,1fr)}.scan{order:-1;grid-template-columns:120px minmax(0,1fr);justify-items:start;text-align:left;align-content:center;gap:4px 14px;padding:10px}.scan button{grid-row:1/4}.scan strong{align-self:end}
+.top{padding:10px 0}#host h1{font-size:26px!important;margin-bottom:10px!important}.bar{gap:10px 16px;margin-bottom:10px;justify-content:flex-start}.bar .row{gap:8px}.tabs button,.tool{min-height:44px;padding:0 12px;font-size:14px}.step button{width:44px;min-height:44px}.step output{font-size:22px}.hint{font-size:16px;line-height:1.35}#stage{padding:12px;align-content:start}}
 #teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;width:100%;text-align:left}
 .team{border-radius:12px;padding:14px 16px;color:#111}
 .team h3{font:800 20px var(--display);margin-bottom:6px}
@@ -64,16 +70,12 @@ dialog h2{margin:0 0 6px}
 <div class="step" id="kbox"><span>Teams</span><button data-s="k" data-d="-1" aria-label="Fewer teams">−</button><output id="k"></output><button data-s="k" data-d="1" aria-label="More teams">+</button></div>
 <div class="row"><button class="tool" id="snd"></button><button class="tool" id="full">Full screen</button></div>
 </div>
-<p id="hint" class="hint"></p>
+<div class="under"><p id="hint" class="hint"></p><button class="tool" id="ab" aria-expanded="false" aria-controls="absbox"></button></div>
+<div id="absbox" hidden><p><strong>Who is absent?</strong> Tap a number to leave that student out. Tap again to bring them back. The teams mix again each time.</p><div class="grid" id="abs"></div></div>
 <div id="stage">
 <div id="pick" style="display:contents"><div id="num" class="idle" role="status">?</div><p id="left" class="muted"></p><div class="row" style="justify-content:center"><button class="btn big" id="go">Pick a student</button><button class="btn ghost" id="again">Start again</button></div></div>
-<div id="team" style="display:contents"><div class="split"><div id="teams"></div><div class="scan" id="scan"><strong>Students: scan to find your team</strong><button id="show" aria-label="Make the QR code bigger"></button><span>Click the code to make it bigger</span><span class="warn" id="qw2" hidden>Works after the site is online.</span></div></div><button class="btn big" id="mix">Mix the teams again</button></div>
+<div id="team" style="display:contents"><div class="split"><div id="teams"></div><div class="scan" id="scan"><strong>Students: scan to find your team</strong><button id="show" aria-label="Make the QR code bigger"></button><span>Tap the code to make it bigger</span><span class="warn" id="qw2" hidden>Works after the site is online.</span></div></div><button class="btn big" id="mix">Mix the teams again</button></div>
 </div>
-<section>
-<h2>Who is absent?</h2>
-<p class="muted">Tap a number to leave that student out. Tap again to bring them back.</p>
-<div class="grid" id="abs"></div>
-</section>
 <section>
 <h2>How the QR code works</h2>
 <p class="muted">Choose Make teams and the QR code appears next to the teams. Students scan it, tap their class number and see their team. No names, no sign-in, and nothing is sent back, so it can't tell you who scanned. New teams need a new scan.</p>
@@ -133,13 +135,14 @@ function draw(){
   var ok=all.length>1;$('scan').hidden=!ok;$('mix').disabled=!ok;$('qw2').hidden=!local;if(ok&&!p)$('show').innerHTML=code();
   $('teams').replaceChildren.apply($('teams'),ok?deal(S).map(function(t,i){return el('div',{className:'team',style:'background:'+COL[i]},[el('h3',{textContent:'Team '+(i+1)}),el('p',{},t.map(function(x){return el('span',{textContent:x})}))])}):[el('p',{className:'muted',style:'text-align:center;font-size:20px',textContent:'You need at least 2 students to make teams.'})]);
   $('abs').replaceChildren.apply($('abs'),Array.from({length:S.n},function(_,i){var x=i+1,off=S.a.indexOf(x)>=0;return el('button',{type:'button',textContent:x,'aria-pressed':off,'aria-label':'Number '+x+(off?', absent':', here'),onclick:function(){if(busy)return;if(off)S.a=S.a.filter(function(y){return y!==x});else S.a.push(x);S.s=null;if(S.last===x)S.last=0;draw();$('abs').children[i].focus()}})}));
-  $('snd').textContent=S.snd?'Sound on':'Sound off';save();
+  $('ab').textContent='Mark absent ('+S.a.length+')';$('snd').textContent=S.snd?'Sound on':'Sound off';save();
 }
 function mode(m){return function(){if(busy)return;S.m=m;draw()}}
 $('tp').onclick=mode('p');$('tt').onclick=mode('t');
 document.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){if(busy)return;var k=b.dataset.s,v=S[k]+ +b.dataset.d;
   if(k==='n'){S.n=Math.max(2,Math.min(MAX,v));S.a=S.a.filter(function(x){return x<=S.n});S.used=S.used.filter(function(x){return x<=S.n});if(S.last>S.n)S.last=0}else S.k=v;S.s=null;draw()}});
 function restart(){if(busy)return;S.used=[];S.last=0;draw()}
+$('ab').onclick=function(){var o=$('absbox').hidden;$('absbox').hidden=!o;this.setAttribute('aria-expanded',o)};
 $('again').onclick=restart;
 $('go').onclick=function(){
   if(busy)return;var b=bag();if(!b.length)return restart();
