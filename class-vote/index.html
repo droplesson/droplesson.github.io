@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class Vote — DropLesson</title>
+<meta name="description" content="Live phone voting for any class. Deploy your own copy on Google Apps Script. Students join with no sign-in.">
+<link rel="canonical" href="https://droplesson.app/class-vote/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%2300e6a0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="logo" href="/">Drop<span>Lesson</span></a><a class="back" href="/">← All tools</a></header>
+<main>
+<div class="hero">
+<h1>Class Vote</h1>
+<p class="lead">Live phone voting for any class. Students scan a QR code, type a name and vote. No sign-in. You run it from a PIN-locked teacher screen in three steps: Ideas, Vote, Winners.</p>
+</div>
+
+<section>
+<h2>Get the code</h2>
+<p class="muted">Class Vote runs on Google Apps Script, not on this website. You make your own copy, and names and votes stay in your Google account.</p>
+<div class="row" style="margin-top:18px">
+<button class="btn" id="copy" type="button">Copy code</button>
+</div>
+<p class="status" id="status" role="status"></p>
+<details><summary>Show the code</summary><pre class="code" tabindex="0"><code id="code">Loading...</code></pre><p class="muted"><a href="Class_Vote_WebApp.gs" download>Download the code file</a>. It is plain text, so open it in a text editor.</p></details>
+</section>
+
+<section>
+<h2>Set up your own</h2>
+<ol class="steps">
+<li><strong>Paste the code.</strong> Go to <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> and click New project. Delete the sample code in <code>Code.gs</code>, then paste.</li>
+<li><strong>Set your PIN.</strong> On line 18, change <code>CHANGE_ME</code> to your own PIN. Keep the quote marks, like this: <code>'mypin25'</code>. Save with Ctrl+S, or Command+S on a Mac.</li>
+<li><strong>Deploy it.</strong> Click Deploy &gt; New deployment. Click the gear next to "Select type" and pick Web app. Set Execute as: <strong>Me</strong>, and Who has access: <strong>Anyone</strong>. Click Deploy.</li>
+<li><strong>Add your link.</strong> Copy the Web app link. It ends in <code>/exec</code>. Paste it between the quote marks on line 21, <code>JOIN_URL</code>, and save.</li>
+<li><strong>Deploy again.</strong> Click Deploy &gt; Manage deployments, then the pencil icon. Under Version pick New version, then click Deploy. This puts your link into the QR code. Your link stays the same.</li>
+<li><strong>Open the teacher screen.</strong> Add <code>?host=1</code> to the end of your link and bookmark it. It looks like this: <code>https://script.google.com/macros/s/.../exec?host=1</code></li>
+</ol>
+<details style="margin-top:18px"><summary>Google says "Google hasn't verified this app"</summary><p class="muted">You may see this because the app is your own copy. Click Advanced, then the "Go to" link with your project's name, then Allow. Only do this for code you pasted yourself.</p></details>
+<details><summary>I can't choose "Anyone"</summary><p class="muted">Your school's Google account may block it. Ask your admin, or use a personal Gmail account if your school allows that.</p></details>
+</section>
+
+<section>
+<h2>Write your questions</h2>
+<p class="muted">Click "New vote" on the teacher screen and type one question per line.</p>
+<div class="two" style="margin-top:18px">
+<div><p><strong>No | means vote for a person.</strong></p><pre><code>Best laugh</code></pre></div>
+<div><p><strong>With | means vote for a choice, 2 to 8 choices.</strong></p><pre><code>Would you rather...? | Fly | Be invisible</code></pre></div>
+</div>
+</section>
+
+<section>
+<h2>Try it here first</h2>
+<p class="muted">One teacher screen and two phones, all inside this browser tab. The phones update every few seconds, like the real thing.</p>
+<p class="note">Preview only. This does not collect real votes.</p>
+<button class="btn ghost" id="try" type="button">Open the preview</button>
+<div class="stage" id="stage" hidden>
+<p>Open the teacher screen with the preview PIN <code>1234</code>. Join on both phones with different names, then press "2. Vote" on the teacher screen. There is no QR code here. It appears in your own copy after step 5.</p>
+<figure><figcaption>Teacher screen (preview)</figcaption><iframe id="f0" title="Teacher screen preview" sandbox="allow-scripts allow-forms" height="680"></iframe></figure>
+<div class="phones">
+<figure><figcaption>Phone 1 (preview)</figcaption><iframe id="f1" title="Phone 1 preview" sandbox="allow-scripts allow-forms" height="560"></iframe></figure>
+<figure><figcaption>Phone 2 (preview)</figcaption><iframe id="f2" title="Phone 2 preview" sandbox="allow-scripts allow-forms" height="560"></iframe></figure>
+</div>
+</div>
+</section>
+</main>
+<footer>Made by <a href="https://x.com/jridefast" target="_blank" rel="noopener">@jridefast Labs</a>. Class Vote was directed and tested by a teacher. Claude wrote the code.</footer>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},src='';
+function say(t){$('status').textContent=t}
+fetch('Class_Vote_WebApp.gs').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){src=t;$('code').textContent=t}).catch(function(){$('code').textContent='The code did not load. Refresh the page and try again.'});
+$('copy').onclick=function(){
+  if(!src)return say('The code has not loaded. Refresh the page and try again.');
+  var bad=function(){say('Copy was blocked. Open "Show the code", select it all and copy.')};
+  if(!navigator.clipboard)return bad();
+  navigator.clipboard.writeText(src).then(function(){say('Copied. Paste it into Code.gs.')},bad);
+};
+// Preview: runs the same script with storage kept in this tab's memory. Nothing is sent anywhere.
+var api=null;
+function boot(){
+  var mem={},P={getProperties:function(){return Object.assign({},mem)},getProperty:function(k){return k in mem?mem[k]:null},setProperty:function(k,v){mem[k]=String(v)},deleteProperty:function(k){delete mem[k]},setProperties:function(o,wipe){if(wipe)mem={};for(var k in o)mem[k]=String(o[k])}};
+  var code=src.replace("var HOST_PIN = 'CHANGE_ME'","var HOST_PIN = '1234'");
+  return new Function('PropertiesService',code+'\n;return{PAGE:PAGE,phoneState:phoneState,join:join,suggest:suggest,vote:vote,hostState:hostState,hostDo:hostDo}')({getScriptProperties:function(){return P}});
+}
+var SHIM='<scr'+'ipt>(function(){var n=0,w={};addEventListener("message",function(e){var m=e.data,c=m&&w[m.id];if(e.source!==parent||!c)return;delete w[m.id];if(m.err)c.bad&&c.bad(new Error(m.err));else c.ok&&c.ok(m.val)});function R(o){return new Proxy({},{get:function(_,k){if(k==="withSuccessHandler")return function(f){return R({ok:f,bad:o.bad})};if(k==="withFailureHandler")return function(f){return R({ok:o.ok,bad:f})};return function(){var id=++n;w[id]=o;parent.postMessage({id:id,fn:k,args:[].slice.call(arguments)},"*")}}})}window.google={script:{run:R({})}}})()</scr'+'ipt>';
+addEventListener('message',function(e){
+  var f=['f0','f1','f2'].map($).filter(function(x){return x.contentWindow===e.source})[0],m=e.data;
+  if(!f||!api||!m||['phoneState','join','suggest','vote','hostState','hostDo'].indexOf(m.fn)<0)return;
+  var out={id:m.id};
+  try{out.val=JSON.parse(JSON.stringify(api[m.fn].apply(null,m.args)))}catch(x){out.err=String(x.message||x)}
+  e.source.postMessage(out,'*');
+});
+$('try').onclick=function(){
+  if(!src)return this.textContent='The code has not loaded. Refresh the page.';
+  api=boot();$('stage').hidden=false;this.textContent='Restart the preview';
+  ['f0','f1','f2'].forEach(function(id,i){$(id).srcdoc=api.PAGE.replace('<head>',function(){return'<head>'+SHIM}).replace('/*BOOT*/',function(){return'var HOST='+(i===0)+',URL_="";'})});
+};
+})();
+</script>
+</body>
+</html>
