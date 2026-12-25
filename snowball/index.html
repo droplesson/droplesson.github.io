@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Snowball Fight — DropLesson</title>
+<meta name="description" content="A projector game for class. Write a funny question, throw it, answer one. No setup.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%2300e6a0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--sky:#8fd3f7;--ink:#12304f;--red:#d92b3a;--snow:#fff;--gold:#ffc83d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(#4fb4ec,#c9ecfd 70%);color:var(--ink);font:500 clamp(18px,2vw,28px)/1.35 Fredoka,"Arial Rounded MT Bold","Trebuchet MS",sans-serif;overflow-x:hidden}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#land{position:fixed;left:0;right:0;bottom:0;width:100%;height:30vh;z-index:0}
+main{position:relative;z-index:2;min-height:100%;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(12px,2vh,26px) clamp(16px,4vw,60px);gap:clamp(8px,1.6vh,18px)}
+header,footer{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+button{font:inherit;font-weight:700;border:0;border-radius:18px;padding:.45em 1em;min-height:48px;cursor:pointer;background:var(--snow);color:var(--ink);box-shadow:0 5px 0 #12304f33}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #12304f33}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+button.go{background:var(--red);color:#fff;font-size:1.25em}
+header{justify-content:flex-end}
+.sub{font-size:clamp(28px,4.4vw,80px)}
+section{display:none;place-content:center;justify-items:center;text-align:center;gap:clamp(10px,2vh,24px)}
+section.on{display:grid}
+h1,h2,p{margin:0}
+h1{font-size:clamp(46px,10vw,150px);line-height:.95;color:#fff;-webkit-text-stroke:.09em var(--ink);paint-order:stroke fill}
+h2{font-size:clamp(34px,5.4vw,80px);line-height:1.05}
+.card{background:#fffffff2;border-radius:28px;padding:.8em 1.1em;box-shadow:0 8px 0 #12304f22}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;width:min(1300px,90vw)}
+.steps b{display:block;font-size:1.25em}
+.big{font-size:clamp(44px,6vw,92px);line-height:1.1;display:block}
+.rules{background:var(--ink);color:#fff;border-radius:22px;padding:.6em 1.1em}
+.clock{font-size:clamp(96px,22vw,320px);line-height:.9;font-weight:700;font-variant-numeric:tabular-nums;color:#fff;-webkit-text-stroke:.05em var(--ink);paint-order:stroke fill}
+.clock.sm{font-size:clamp(56px,9vw,130px)}
+.clock.word{font-size:clamp(56px,18vw,300px)}
+.hot{color:var(--red)}
+.starters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(1200px,90vw);text-align:left}
+#twist{font-size:clamp(28px,4vw,60px);line-height:1.15;width:min(1100px,90vw);min-height:3.2em;display:grid;place-items:center}
+.row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center}
+.site{font-size:15px;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center}
+.site a{color:var(--ink);padding:2px 0}
+.site button{font-size:inherit;font-weight:500;min-height:0;padding:2px 10px;border-radius:8px;box-shadow:none;background:#dff3ff;text-decoration:underline}
+main{padding-bottom:6px}
+dialog{width:min(820px,94vw);max-height:92vh;overflow:auto;border:0;border-radius:24px;padding:24px;color:var(--ink);background:#fff;font-size:18px}
+dialog::backdrop{background:#12304fb3}
+dialog h2{font-size:30px}
+dialog form{display:flex;flex-direction:column;gap:14px}
+dialog .row{position:sticky;bottom:-24px;margin:0 -24px -24px;padding:12px 24px;background:#fff;border-top:2px solid #12304f22}
+dialog #tmsg:empty{display:none}
+dialog label{display:grid;gap:6px;font-weight:700}
+dialog textarea{font:inherit;font-weight:500;width:100%;border:2px solid #12304f66;border-radius:12px;padding:10px;background:#fff;color:var(--ink)}
+dialog textarea{height:215px;resize:vertical;line-height:1.45}
+dialog button{background:#dff3ff;font-size:18px}
+dialog button.go{background:var(--red);font-size:18px}
+#tmsg{font-weight:700}
+.starters .card,#twist{overflow-wrap:anywhere}
+@media(max-width:760px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.starters{grid-template-columns:minmax(0,1fr)}
+header,header .row{gap:8px;justify-content:center}header button,header .card{font-size:15px;min-height:44px;padding:.4em .8em;border-radius:14px;box-shadow:none}
+main{gap:8px;padding-top:10px}.steps{gap:8px}.steps .card{padding:.5em .6em;border-radius:18px;font-size:16px;line-height:1.25}.steps .big{font-size:34px}.rules{font-size:16px;padding:.5em .8em}h2{font-size:30px}
+.site a,.site button{display:inline-flex;align-items:center;min-height:44px}.site{gap:0 14px}
+.starters{gap:8px}.starters .card{padding:.55em .8em;border-radius:18px;font-size:17px}
+dialog textarea{height:130px}dialog .row{gap:8px}dialog button,dialog button.go{font-size:16px;min-height:44px;padding:.3em .7em}}
+@media(prefers-reduced-motion:reduce){#fx{display:none}}
+</style>
+</head>
+<body>
+<svg id="land" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 130Q200 40 420 120T860 90T1200 130V300H0Z" fill="#dff3ff"/>
+<path d="M0 190Q260 110 560 190T1200 170V300H0Z" fill="#fff"/>
+</svg>
+<canvas id="fx" aria-hidden="true"></canvas>
+<main>
+<header>
+  <div class="row"><span class="card" id="round">Round 1</span><button id="snd">🔊 Sound on</button><button id="full">⛶ Full screen</button></div>
+</header>
+
+<div style="display:grid">
+<section class="on">
+  <span class="big">⛄❄️☃️</span>
+  <h1>Snowball Fight!</h1>
+  <h2 class="sub">🎄 No homework. No test. Just snow. 🎄</h2>
+</section>
+
+<section>
+  <h2>📜 How to play</h2>
+  <ol class="steps">
+    <li class="card"><span class="big">✍️</span><b>Write</b>Write 1 funny question on your paper. No names!</li>
+    <li class="card"><span class="big">📄⚪</span><b>Crumple</b>Make your paper into a snowball.</li>
+    <li class="card"><span class="big">🤾</span><b>Throw!</b>30 seconds. Pick up more and keep throwing!</li>
+    <li class="card"><span class="big">🙋</span><b>Grab and answer</b>Take 1 snowball. Read it. Answer it out loud!</li>
+  </ol>
+  <p class="rules">🚫 Not at faces &nbsp; 🪑 Feet on the floor &nbsp; 💛 Kind questions only &nbsp; 🧊 FREEZE means freeze!</p>
+</section>
+
+<section>
+  <h2>✍️ Write a funny question!</h2>
+  <div class="starters" id="starters"></div>
+  <div class="row"><span class="clock sm" id="c1">2:00</span><button id="b1">▶ Start</button><button id="more">🎲 More ideas</button></div>
+</section>
+
+<section>
+  <h2 id="fightmsg">⚪ Snowballs ready?</h2>
+  <span class="clock" id="c2">0:30</span>
+  <button class="go" id="b2">🤾 FIGHT!</button>
+</section>
+
+<section>
+  <h2>🙋 Grab 1 snowball. Read it. Answer it!</h2>
+  <div class="card" id="twist">🎲 Press the button. How will you answer?</div>
+  <div class="row"><button class="go" id="spin">🎲 How do I answer?</button><button id="again">🔁 New round</button></div>
+</section>
+
+<section>
+  <span class="big">🎅🎁⛄🎆</span>
+  <h1>Happy Holidays!</h1>
+  <h2>🧹 Last job: every snowball in the bin!</h2>
+  <p class="card">Winner = the team that cleans up the fastest 🏆</p>
+</section>
+</div>
+
+<footer><button id="back">← Back</button><span id="dots" aria-hidden="true"></span><button class="go" id="next">Next →</button></footer>
+<p class="site"><a id="home" href="/">← All DropLesson tools</a><button id="teach">⚙️ Edit questions / download</button><span>Made by <a href="https://x.com/jridefast" target="_blank" rel="noopener">@jridefast Labs</a>. Directed and tested by a teacher. Claude wrote the code.</span></p>
+</main>
+<dialog id="panel" aria-labelledby="ptitle">
+<form id="pform">
+  <h2 id="ptitle">⚙️ Teacher panel</h2>
+  <p>Your changes stay in this browser. Nothing is sent anywhere.</p>
+  <label>Starter questions, one per line<textarea id="pq"></textarea></label>
+  <label>Answer styles, one per line. The screen says "Answer" first.<textarea id="pt"></textarea></label>
+  <p id="tmsg" role="status"></p>
+  <div class="row" style="justify-content:start"><button class="go" id="psave">Save</button><button type="button" id="pdown">⬇ Download this game</button><button type="button" id="preset">↺ Reset to original</button><button type="button" id="pclose">Close</button></div>
+</form>
+</dialog>
+<script type="application/json" id="baked">null</script>
+<script>
+{
+const PAGE0="<!DOCTYPE html>\n"+document.documentElement.outerHTML; // clean copy of this page, used by the download button
+const $=i=>document.getElementById(i),secs=[...document.querySelectorAll('section')];
+let Q=[
+"🍕 What is the worst pizza topping?",
+"🧦 How many days can you wear one sock?",
+"🐔 What animal do you look like when you sleep?",
+"👃 What smells really bad?",
+"🎅 What does Santa eat for lunch?",
+"🦸 What is your silly superpower?",
+"🚽 What do you think about in the toilet?",
+"🐸 Would you kiss a frog for a free pizza?",
+"🎁 What is the worst gift for your teacher?",
+"🧟 What do you do if your best friend is a zombie?",
+"🐘 Where can you hide an elephant?",
+"⛄ What does a snowman dream about?",
+"🍜 If you were a food, what would you be?",
+"👽 What do you say to an alien?",
+"📱 What does your phone think about you?",
+"🦌 What is Rudolph's secret?",
+"🎤 Which song do you sing in the shower?",
+"💸 What is the silliest thing you ever bought?",
+"🏝️ Which 3 things do you take to a desert island?",
+"🤖 What would a robot hate about humans?",
+"🎅 What does Santa do in July?",
+"🙈 What is the best excuse for no homework?",
+"🐈 If cats ruled the world, what would change?",
+"🎬 What is the title of the movie of your life?",
+"🎓 What will you NOT miss about school?",
+"🔮 What will your job be in 20 years?",
+"😅 What is the worst excuse for being late?",
+"💌 What advice would you give your younger self?",
+"🏆 What award does your best friend deserve?",
+"🛸 Aliens land here. What do you show them first?",
+"🍜 One food forever. Which one?",
+"📵 What would you do with no phone for a week?"];
+let T=["🤖 in a robot voice","🤫 in a whisper","🎤 by singing","👵 like a very old grandma","🎅 like Santa: Ho ho ho!","🐢 in slow motion","⚡ as fast as you can","😭 while crying","😡 like you are angry","🦸 like a superhero","🧟 like a zombie","📺 like a news reporter","🦆 with your best duck walk","🙃 with a big lie. We guess the truth!","🧍 with no words. Act it out!","👯 with a friend, at the same time","💃 while dancing","👶 like a baby","🥶 like you are freezing","🎁 free choice! Lucky you!"];
+// custom questions: this browser first, then any saved inside a downloaded copy, then the originals
+const ORIG=JSON.stringify({q:Q,t:T});
+const lines=a=>(Array.isArray(a)?a:[]).filter(v=>typeof v==="string").map(v=>v.trim()).filter(Boolean);
+const use=d=>{const o=JSON.parse(ORIG);const a=lines(d&&d.q);if(a.length)o.q=a;const t=lines(d&&d.t);if(t.length)o.t=t;Q=o.q;T=o.t};
+const BAKED=JSON.parse($("baked").textContent),KEY="snowball_v2"+(BAKED?"_"+BAKED.id:"");
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({q:Q,t:T}));return true}catch(e){return false}};
+let mine=null;try{mine=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+use(mine||BAKED);
+let at=0,round=1,sound=true,ac,tick=null,storm=0,lastT=-1,off=0;
+function beep(f,d=.12,type="square",v=.12){if(!sound)return;try{ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const fan=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25,"triangle",.25),i*110));
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function stop(){clearInterval(tick);tick=null;storm=0}
+function reset(){stop();$("c1").textContent="2:00";$("b1").textContent="▶ Start";$("c2").textContent="0:30";$("c2").classList.remove("hot","word");$("fightmsg").textContent="⚪ Snowballs ready?";$("b2").textContent="🤾 FIGHT!";$("b2").disabled=false;$("twist").textContent="🎲 Press the button. How will you answer?"}
+function run(n,el,done){stop();const end=Date.now()+n*1000;let prev=n;el.textContent=fmt(n);
+ tick=setInterval(()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));if(s===prev)return;prev=s;el.textContent=fmt(s);if(s<=5&&s>0){el.classList.add("hot");beep(660)}if(!s){stop();el.classList.remove("hot");done()}},100)}
+function show(i){at=Math.max(0,Math.min(secs.length-1,i));reset();secs.forEach((s,k)=>s.classList.toggle("on",k===at));$("back").style.visibility=at?"visible":"hidden";$("next").style.visibility=at<secs.length-1?"visible":"hidden";$("next").textContent=at?"Next →":"Let's play! →";$("dots").textContent=secs.map((_,k)=>k===at?"⛄":"⚪").join(" ");if(at===5)fan()}
+function ideas(){const a=Q;$("starters").replaceChildren(...[0,1,2,3].slice(0,a.length).map(k=>{const d=document.createElement("div");d.className="card";d.textContent=a[(off+k)%a.length];return d}))}
+$("more").onclick=()=>{off=(off+4)%Q.length;ideas()};
+$("b1").onclick=()=>{if(tick){stop();$("c1").textContent="2:00";$("b1").textContent="▶ Start";return}$("b1").textContent="↺ Reset";run(120,$("c1"),()=>{fan();$("c1").textContent="Crumple it!";$("b1").textContent="↺ Reset"})};
+$("b2").onclick=()=>{$("b2").disabled=true;$("c2").classList.remove("word");let n=3;$("fightmsg").textContent="Get ready...";$("c2").textContent=n;beep(440);
+ stop();tick=setInterval(()=>{n--;if(n>0){$("c2").textContent=n;beep(440);return}
+ beep(880,.5);$("fightmsg").textContent="🤾 THROW! THROW! THROW! ⚪⚪⚪";run(30,$("c2"),()=>{beep(150,1.2,"sawtooth",.3);$("fightmsg").textContent="🧊 Don't move! 🧊";$("c2").classList.add("word");$("c2").textContent="FREEZE!";$("b2").textContent="🔁 Fight again";$("b2").disabled=false});storm=1},1000)};
+$("spin").onclick=()=>{let k=0;$("spin").disabled=true;const iv=setInterval(()=>{let r;do r=Math.floor(Math.random()*T.length);while(r===lastT&&T.length>1);lastT=r;$("twist").textContent="Answer "+T[r];beep(300+k*40,.06);if(++k>12){clearInterval(iv);$("spin").disabled=false;fan()}},80)};
+$("again").onclick=()=>{round++;$("round").textContent="Round "+round;show(3)};
+$("next").onclick=()=>show(at+1);$("back").onclick=()=>show(at-1);
+$("snd").onclick=()=>{sound=!sound;$("snd").textContent=sound?"🔊 Sound on":"🔇 Sound off"};
+$("full").onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()?.catch(()=>{})};
+addEventListener("keydown",e=>{if($("panel").open)return;if(e.key==="ArrowRight")show(at+1);if(e.key==="ArrowLeft")show(at-1)});
+// teacher panel
+if(location.protocol==="file:")$("home").href="https://droplesson.app/";
+const say=t=>$("tmsg").textContent=t;
+const fill=()=>{$("pq").value=Q.join("\n");$("pt").value=T.join("\n")};
+const take=()=>{const q=lines($("pq").value.split("\n")),t=lines($("pt").value.split("\n"));if(!q.length||!t.length){say("Write at least one question and one answer style.");return false}Q=q;T=t;lastT=-1;off=0;ideas();return true};
+const keepIt=ok=>say(save()?ok:"This browser will not save changes. Use Download to keep them.");
+$("teach").onclick=()=>{fill();say("");$("panel").showModal()};
+$("pclose").onclick=()=>$("panel").close();
+$("pform").onsubmit=e=>{e.preventDefault();if(take()){fill();keepIt("Saved.")}};
+let sure=0;$("preset").onclick=()=>{const b=$("preset");if(!sure){b.textContent="Erase all my changes? Tap again";sure=setTimeout(()=>{sure=0;b.textContent="↺ Reset to original"},3500);return}
+ clearTimeout(sure);sure=0;b.textContent="↺ Reset to original";use(null);lastT=-1;off=0;ideas();fill();keepIt("Original questions are back.")};
+$("pdown").onclick=()=>{if(!take())return;fill();save();
+ const data=JSON.stringify({id:Date.now().toString(36),q:Q,t:T}).replace(/</g,"\\u003c");
+ const html=PAGE0.replace(/(<script type="application\/json" id="baked">)[^<]*/,(m,a)=>a+data);
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));a.download="Snowball_Fight.html";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);say("Downloaded with your questions inside.")};
+// snow and flying snowballs
+const cv=$("fx"),x=cv.getContext("2d");let W,H;const size=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};size();addEventListener("resize",size);
+const F=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),r:2+Math.random()*4,v:.0006+Math.random()*.0012}));let B=[];
+(function draw(){x.clearRect(0,0,W,H);x.fillStyle="#fff";for(const f of F){f.y+=f.v;if(f.y>1.02){f.y=-.02;f.x=Math.random()}x.beginPath();x.arc(f.x*W+Math.sin(f.y*9+f.r)*14,f.y*H,f.r,0,7);x.fill()}
+if(storm&&Math.random()<.22){const l=Math.random()<.5;B.push({x:l?-40:W+40,y:H*(.35+Math.random()*.5),vx:(l?1:-1)*(9+Math.random()*9)*W/1300,vy:-6-Math.random()*6,r:14+Math.random()*20})}
+B=B.filter(b=>b.y<H+60&&b.x>-90&&b.x<W+90);for(const b of B){b.x+=b.vx;b.y+=b.vy;b.vy+=.28;x.fillStyle="#fff";x.strokeStyle="#12304f";x.lineWidth=3;x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.fill();x.stroke()}
+cv.style.zIndex=B.length?5:1;requestAnimationFrame(draw)})();
+ideas();show(0);
+}
+</script>
+</body>
+</html>
