@@ -18,9 +18,21 @@
 <div class="hero">
 <h1>Class Vote</h1>
 <p class="lead">Live phone voting for any class. Students scan a QR code, type a name and vote. No sign-in. You run it from a PIN-locked teacher screen in three steps: Ideas, Vote, Winners.</p>
+<div class="row" style="margin-top:20px"><button class="btn" id="try" type="button">Try the preview</button><a class="btn ghost" href="#setup">Set up my own copy</a></div>
+<p class="muted" style="margin-top:12px">The preview runs one teacher screen and two phones on this page. No setup.</p>
+</div>
+<div class="stage" id="stage" hidden>
+<p class="note" style="margin:0">Preview only. This does not collect real votes.</p>
+<p>Open the teacher screen with the preview PIN <code>1234</code>. Join on both phones with different names, then press "2. Vote" on the teacher screen. There is no QR code here. It appears in your own copy after step 5.</p>
+<figure><figcaption>Teacher screen (preview)</figcaption><iframe id="f0" title="Teacher screen preview" sandbox="allow-scripts allow-forms" height="680"></iframe></figure>
+<div class="phones">
+<figure><figcaption>Phone 1 (preview)</figcaption><iframe id="f1" title="Phone 1 preview" sandbox="allow-scripts allow-forms" height="560"></iframe></figure>
+<figure><figcaption>Phone 2 (preview)</figcaption><iframe id="f2" title="Phone 2 preview" sandbox="allow-scripts allow-forms" height="560"></iframe></figure>
+</div>
 </div>
 
-<section>
+
+<section id="setup">
 <h2>Get the code</h2>
 <p class="muted">Class Vote runs on Google Apps Script, not on this website. You make your own copy, and names and votes stay in your Google account.</p>
 <div class="row" style="margin-top:18px">
@@ -50,21 +62,6 @@
 <div class="two" style="margin-top:18px">
 <div><p><strong>No | means vote for a person.</strong></p><pre><code>Best laugh</code></pre></div>
 <div><p><strong>With | means vote for a choice, 2 to 8 choices.</strong></p><pre><code>Would you rather...? | Fly | Be invisible</code></pre></div>
-</div>
-</section>
-
-<section>
-<h2>Try it here first</h2>
-<p class="muted">One teacher screen and two phones, all inside this browser tab. The phones update every few seconds, like the real thing.</p>
-<p class="note">Preview only. This does not collect real votes.</p>
-<button class="btn ghost" id="try" type="button">Open the preview</button>
-<div class="stage" id="stage" hidden>
-<p>Open the teacher screen with the preview PIN <code>1234</code>. Join on both phones with different names, then press "2. Vote" on the teacher screen. There is no QR code here. It appears in your own copy after step 5.</p>
-<figure><figcaption>Teacher screen (preview)</figcaption><iframe id="f0" title="Teacher screen preview" sandbox="allow-scripts allow-forms" height="680"></iframe></figure>
-<div class="phones">
-<figure><figcaption>Phone 1 (preview)</figcaption><iframe id="f1" title="Phone 1 preview" sandbox="allow-scripts allow-forms" height="560"></iframe></figure>
-<figure><figcaption>Phone 2 (preview)</figcaption><iframe id="f2" title="Phone 2 preview" sandbox="allow-scripts allow-forms" height="560"></iframe></figure>
-</div>
 </div>
 </section>
 </main>
@@ -98,7 +95,7 @@ addEventListener('message',function(e){
 });
 $('try').onclick=function(){
   if(!src)return this.textContent='The code has not loaded. Refresh the page.';
-  api=boot();$('stage').hidden=false;this.textContent='Restart the preview';
+  api=boot();$('stage').hidden=false;this.textContent='Restart the preview';$('stage').scrollIntoView();
   ['f0','f1','f2'].forEach(function(id,i){$(id).srcdoc=api.PAGE.replace('<head>',function(){return'<head>'+SHIM}).replace('/*BOOT*/',function(){return'var HOST='+(i===0)+',URL_="";'})});
 };
 })();
