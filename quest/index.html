@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quest Maker — DropLesson</title>
+<meta name="description" content="Type your words and get a battle game for your class. No account, no setup.">
+<link rel="canonical" href="https://droplesson.app/quest/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%2300e6a0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="logo" href="/">Drop<span>Lesson</span></a><a class="back" href="/">← All tools</a></header>
+<main>
+<div class="hero">
+<h1>Quest Maker</h1>
+<p class="lead">Type your words. Get a battle game. Students answer to attack the monster, and send you a score code when they win.</p>
+<div class="row" style="margin-top:24px"><button class="btn" type="button" data-do="play">Play this example</button></div>
+</div>
+
+<section>
+<h2>Make it yours</h2>
+<div class="two">
+<div><p><strong>A word and its meaning</strong></p><pre><code>island = Land with water all around it</code></pre></div>
+<div><p><strong>A question, the right answer first</strong></p><pre><code>She ___ to school. | goes | go | going</code></pre></div>
+</div>
+<p class="muted" style="margin-top:14px">One per line. For words, the wrong answers come from your other words, so don't put two words with the same meaning in one game.</p>
+<form id="form" class="maker">
+<label>Game name<input id="title" maxlength="40"></label>
+<div id="levels"></div>
+<div class="row"><button class="btn ghost" type="button" id="add">+ Add a level</button><button class="btn ghost" type="button" id="clear">Clear everything</button></div>
+</form>
+<p class="muted">Two or more levels unlock a boss at the end. Your work is saved in this browser.</p>
+</section>
+
+<section>
+<h2>Use it in class</h2>
+<div class="row">
+<button class="btn" type="button" data-do="play">Play it</button>
+<button class="btn ghost" type="button" data-do="link">Copy student link</button>
+<button class="btn ghost" type="button" data-do="file">Download the game</button>
+</div>
+<p class="status" id="status" role="status"></p>
+<p class="muted">The whole game is inside the link, so nothing is uploaded. If you change your words, copy the link again. The download is one file that plays offline.</p>
+</section>
+
+<section>
+<h2>Good to know</h2>
+<details><summary>What is the score code?</summary><p class="muted">It looks like <code>ANN-3203-180-X7K</code>: name, stars for each level (boss last), points, and a check. Students paste it wherever you collect work.</p></details>
+<details><summary>Why add a code word?</summary><p class="muted">A code word keeps a level locked until you teach it. Share the word at the end of the lesson. It is a simple classroom lock, not real security.</p></details>
+<details><summary>Can AI write the lines for me?</summary><p class="muted">Yes. Copy this prompt into any AI chatbot, add your lesson, and paste the lines it gives you into a level. Check them before class.</p><button class="btn ghost" type="button" id="ai" style="margin-top:12px">Copy AI prompt</button><p class="status" id="aimsg" role="status"></p></details>
+</section>
+</main>
+<footer>Made by <a href="https://x.com/jridefast" target="_blank" rel="noopener">@jridefast Labs</a>. Built from a quest game directed by a teacher and played in a real class. Claude wrote the code.</footer>
+</div>
+<script src="/assets/lz-string.min.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},KEY='quest_maker_v1';
+var EX={t:'Wild World Quest',l:[
+{n:'Land',x:'beach = An area of sand next to the sea\ncave = A big hole in the side of a hill or cliff\ndesert = A very dry area with almost no rain\nforest = A large area covered with trees\nisland = A piece of land with water all around it\nvalley = Low land between two hills or mountains',c:''},
+{n:'Water and weather',x:'glacier = A huge, slow river of ice\nlake = A big area of water with land all around it\nwaterfall = Water that falls down from a high place\ndrought = A very long time with no rain\nflood = Too much water covers dry land\nIf you heat ice, it ___. | melts | melted | melting\nLook at those clouds! It ___ rain. | is going to | goes to | was',c:''}]};
+var AI='Make lines for a vocabulary battle game from the lesson below.\n\nRules:\n- Write 8 to 12 lines for each level. One item per line. No numbers, bullets or extra text.\n- For a word, write: word = short, simple meaning\n- For a grammar or reading question, write: Question | right answer | wrong answer | wrong answer | wrong answer\n- Always put the right answer first. Only one answer can be right.\n- Do not use the word inside its own meaning.\n- Do not use two words with the same meaning.\n- Match the English level of my students: [write the level here]\n\nMy lesson:\n[paste your lesson or word list here]';
+function hash(w){var x=5381;w=w.trim().toUpperCase();for(var c of w)x=((x<<5)+x+c.charCodeAt(0))>>>0;return x}
+function el(t,a,k){var e=document.createElement(t);for(var p in a||{})p in e?e[p]=a[p]:e.setAttribute(p,a[p]);(k||[]).forEach(function(c){e.append(c)});return e}
+function addLevel(d){
+  if($('levels').children.length>=12)return say('12 levels is the limit.',1);
+  var f=el('fieldset',{},[el('legend'),el('label',{},['Level name',el('input',{className:'n',maxLength:40,value:d.n||''})]),
+    el('label',{},['Words and questions, one per line',el('textarea',{className:'x',rows:9,value:d.x||'',spellcheck:true})]),
+    el('label',{},['Code word (optional)',el('input',{className:'c',maxLength:20,value:d.c||'',autocomplete:'off'})]),
+    el('button',{type:'button',className:'rm',textContent:'Remove this level',onclick:function(){f.remove();number();keep()}})]);
+  $('levels').append(f);number();
+}
+function number(){var a=[].slice.call($('levels').children);a.forEach(function(f,i){f.querySelector('legend').textContent='Level '+(i+1);f.querySelector('.rm').hidden=a.length<2})}
+function state(){return{t:$('title').value,l:[].map.call($('levels').children,function(f){return{n:f.querySelector('.n').value,x:f.querySelector('.x').value,c:f.querySelector('.c').value}})}}
+function fill(s){$('title').value=s.t;$('levels').replaceChildren();s.l.forEach(addLevel)}
+function keep(){try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){}label()}
+function label(){document.querySelector('.hero [data-do]').textContent=JSON.stringify(state())===JSON.stringify(EX)?'Play this example':'Play your game'}
+function say(t,bad){$('status').textContent=t;$('status').style.color=bad?'#ff8a80':''}
+// chatbots add bullets, numbers and bold even when told not to
+function tidy(s){s=s.trim();if(/^```/.test(s))return'';return s.replace(/^(?:[•●▪·]\s*|[-*–]\s+|\(?\d{1,3}[.)]\s+)+/,'').replace(/\*\*/g,'').replace(/^\|\s*|\s*\|$/g,'').trim()}
+// lines -> game. Throws a message the teacher can act on.
+function build(){
+  var s=state(),words=[],g={t:s.t.trim()||'My Quest',l:s.l.map(function(L,i){
+    var o={n:L.n.trim()||'Level '+(i+1),w:[],q:[]},at='Level '+(i+1);
+    L.x.split('\n').forEach(function(line,j){
+      line=tidy(line);if(!line)return;var where=at+', line '+(j+1)+': ';
+      if(line.indexOf('|')>=0){
+        var p=line.split('|').map(function(x){return x.trim()}).filter(Boolean);
+        if(p.length<3)throw where+'add a question, the right answer and at least one wrong answer.';
+        if(p.length>5)throw where+'use 4 answers or fewer.';
+        if(new Set(p.slice(1)).size<p.length-1)throw where+'two answers are the same.';
+        o.q.push(p);
+      }else{
+        var k=line.indexOf('='),w=line.slice(0,k).trim(),d=line.slice(k+1).trim();
+        if(k<1||!w||!d)throw where+'write it like this: word = meaning';
+        if(words.indexOf(w.toLowerCase())>=0)throw where+'"'+w+'" is already in the game.';
+        words.push(w.toLowerCase());o.w.push([w,d]);
+      }
+      if(line.length>400)throw where+'that line is too long.';
+    });
+    var n=o.w.length+o.q.length;
+    if(n<3)throw at+' needs at least 3 lines.';
+    if(n>60)throw at+' has too many lines. Use 60 or fewer.';
+    if(L.c.trim())o.k=hash(L.c);
+    return o;
+  })};
+  if(words.length&&words.length<4)throw 'Add at least 4 words, so there are enough wrong answers.';
+  return g;
+}
+function url(g){return new URL('play/',location.href.split('#')[0]).href+'#'+LZString.compressToEncodedURIComponent(JSON.stringify(g)).replace(/\+/g,'_')}
+function copy(t,ok,no){navigator.clipboard?navigator.clipboard.writeText(t).then(ok,no):no()}
+document.querySelectorAll('[data-do]').forEach(function(b){b.onclick=function(){
+  var g;try{g=build()}catch(e){say(String(e.message||e),1);$('status').scrollIntoView({block:'center'});return}
+  say('');var u=url(g);
+  if(b.dataset.do==='play')window.open(u,'_blank');
+  if(b.dataset.do==='link')copy(u,function(){say(u.length>2000?'Copied. This is a long link and some apps may cut it, so test it on a phone first.':'Copied. Paste it into Google Classroom or your class chat.')},function(){say('Copy was blocked. Press "Play it" and copy the address from that tab.',1)});
+  if(b.dataset.do==='file')fetch('play/').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+    var data=JSON.stringify(g).replace(/</g,'\\u003c');
+    t=t.replace(/(<script type="application\/json" id="baked">)[^<]*/,function(m,a){return a+data});
+    var a=el('a',{href:URL.createObjectURL(new Blob([t],{type:'text/html'})),download:(g.t.replace(/[^\p{L}\p{N}]+/gu,'_').replace(/^_|_$/g,'')||'Quest')+'.html'});a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},9e3);say('Downloaded.')
+  }).catch(function(){say('The download did not work. Refresh the page and try again.',1)});
+}});
+$('add').onclick=function(){addLevel({});keep()};
+var sure=0;$('clear').onclick=function(){var b=this;if(!sure){b.textContent='Erase it all? Tap again';sure=setTimeout(function(){sure=0;b.textContent='Clear everything'},3500);return}
+  clearTimeout(sure);sure=0;b.textContent='Clear everything';fill({t:'',l:[{}]});keep();$('title').focus()};
+$('ai').onclick=function(){copy(AI,function(){$('aimsg').textContent='Copied. Paste it into your AI chatbot.'},function(){$('aimsg').textContent='Copy was blocked by this browser.'})};
+$('form').oninput=keep;$('form').onsubmit=function(e){e.preventDefault()};
+var mine=null;try{mine=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+fill(mine&&mine.l&&mine.l.length?mine:EX);label();
+})();
+</script>
+</body>
+</html>
