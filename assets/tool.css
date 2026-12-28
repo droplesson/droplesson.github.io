@@ -1,0 +1,26 @@
+/* v2 look for the longer tool pages (Quest Maker, then Class Vote). Loads after site.css. */
+.tool{--surface:#0e0c10;--surface2:#151219;--border:#c9a24a80;--text:#f4f1e8;--muted:#cbc6b8;--gold:#e8c96e;font-variant-numeric:lining-nums}
+.tool *{font-variant-numeric:lining-nums!important}
+.tool .wrap{max-width:1180px}
+.tool .top{margin-top:14px;padding:10px 16px;background:#080708e6;border:3px solid #e8c96e;box-shadow:0 0 0 2px #0a0a0a,0 0 0 4px #c9a24a}
+.tool .brand img{display:block;height:38px;width:auto}
+.tool .top .back{padding:9px 0;color:#ffe7a3;white-space:nowrap}
+.tool main>section{margin-top:30px;padding:26px 28px 28px;background:#0a0809f0;border:3px solid #e8c96e;box-shadow:0 0 0 3px #0a0a0a,0 0 0 5px #c9a24a,7px 7px 0 3px #0007}
+.tool h2,.tool h3,.tool legend{font-weight:800!important;letter-spacing:0}
+.tool h2{color:#fff}.tool h3{color:#ffe7a3}
+.tool .btn{font:800 16px/1.2 var(--display);letter-spacing:.03em;text-transform:uppercase;border-radius:0;background:#00e6a0;color:#06281c;border:3px solid #d8fff1;box-shadow:4px 4px 0 #045c40;padding:12px 20px}
+.tool .btn:hover{opacity:1;background:#5cf5c6}
+.tool .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #045c40}
+.tool .btn.ghost{background:#141114;color:#f4f1e8;border-color:#e8c96e;box-shadow:4px 4px 0 #6d5a24}
+.tool .btn.ghost:hover{background:#2b2418}
+.tool .row{gap:16px}
+.tool pre,.tool code,.tool .maker input,.tool .maker textarea,.tool .maker select,.tool .maker fieldset,.tool .note,.tool iframe{border-radius:0}
+.tool .maker input,.tool .maker textarea,.tool .maker select{background:#050506;border:2px solid #8d7a45}
+.tool .maker fieldset{border:2px solid #c9a24a}
+.tool .maker legend{color:#ffd978}
+.tool .maker label{font-weight:700}
+.tool .jump a{border:2px solid #c9a24a;border-radius:0;background:#0a0809e6;font-weight:700}
+.tool .jump b{color:#ffd978}
+.tool summary{color:#ffe7a3;font-weight:700}
+.tool footer{border:0;color:#ddd8ca;text-shadow:0 1px 4px #000;padding-top:30px}
+@media(max-width:700px){.tool .wrap{padding:0 14px}.tool .top{margin-top:9px;padding:8px 11px}.tool .brand img{height:27px}.tool main>section{padding:20px 15px 22px;margin-top:24px}.tool .btn{font-size:14px;padding:11px 15px}}
