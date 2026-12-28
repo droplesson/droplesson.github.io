@@ -6,6 +6,9 @@ body{background:var(--bg);color:var(--text);font:400 17px/1.4 var(--body);overfl
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid var(--mint);outline-offset:4px}
 .wrap{max-width:1328px;min-height:100vh;margin:0 auto;padding:22px 24px 16px;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.room{font:800 15px/1.2 var(--display);color:#ffe7a3;border:2px solid var(--gold);background:var(--panel);padding:11px 15px;white-space:nowrap}
+.room:hover{border-color:var(--gold2);background:#191713}
 .brand{display:inline-block}
 .brand img{height:54px;width:auto;display:block}
 main{flex:1;display:flex;flex-direction:column}
@@ -41,7 +44,8 @@ h2{font-size:32px;margin-bottom:10px}
 @media(max-width:600px){
 :root{--art:112px}
 .wrap{padding:14px 16px 12px}
-.brand img{height:36px}
+.brand img{height:32px}
+.room{font-size:12.5px;padding:9px 10px}.room span{display:none}
 .hero{padding:12px 0 14px}
 h1{font-size:clamp(16px,5.6vw,25px)}
 .lead{margin-top:6px;font-size:clamp(13px,3.75vw,16px)}
@@ -53,4 +57,4 @@ h2{font-size:19px;margin-bottom:4px}
 footer{flex-direction:column;align-items:flex-start;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(max-width:380px){:root{--art:92px}h2{font-size:17px}.tool-card p{font-size:14px}}
+@media(max-width:380px){.brand img{height:28px}.room{font-size:11px;padding:8px}:root{--art:92px}h2{font-size:17px}.tool-card p{font-size:14px}}
