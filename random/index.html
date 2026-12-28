@@ -3,35 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Class Randomizer — DropLesson</title>
+<title>Class Randomizer | DropLesson</title>
 <meta name="description" content="Pick a random student or make random teams by class number. No names, no account, no setup.">
 <link rel="canonical" href="https://droplesson.app/random/">
 <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DropLesson">
-<meta property="og:title" content="Class Randomizer — DropLesson">
+<meta property="og:title" content="Class Randomizer | DropLesson">
 <meta property="og:description" content="Pick a random student or make random teams by class number. No names, no account, no setup.">
-<meta property="og:image" content="https://droplesson.app/assets/og-preview.png">
+<meta property="og:image" content="https://droplesson.app/assets/og-preview-3.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="DropLesson: Snowball Fight, Class Randomizer, Quest Maker and Class Vote">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://droplesson.app/assets/og-preview.png">
+<meta name="twitter:image" content="https://droplesson.app/assets/og-preview-3.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=DM+Mono&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=3">
 <style>
 #host *,#phone *,#me *{font-variant-numeric:lining-nums!important}
 #host{--gold:#c9a24a;--gold2:#e8c96e;--text:#f4f1e8;--muted:#cfc9ba;max-width:1328px;position:relative;z-index:0}
 #host::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0804068c,#08040633 22%,#08040640 70%,#0804068c),url(/assets/randomizer-stage-bg.webp) center/cover #150d0e}
-.dbl{border:3px solid #e8c96e;box-shadow:0 0 0 3px #0a0a0a,0 0 0 5px #c9a24a,7px 7px 0 3px #0008}
-#host .top{margin-top:14px;padding:10px 16px;gap:10px 20px;background:#080708e6;border:3px solid var(--gold2);box-shadow:0 0 0 2px #0a0a0a,0 0 0 4px var(--gold)}
+.dbl{border:2px solid #c9a24a;border-radius:14px;box-shadow:6px 7px 0 #3d8f74b8}
+#host .top{margin-top:14px;padding:10px 16px;gap:10px 20px;background:#080708e6;border:2px solid #c9a24a;border-radius:14px;box-shadow:6px 7px 0 #3d8f74b8}
 .brand img{display:block;height:36px;width:auto}
 #host h1{font-size:21px;line-height:1.1;letter-spacing:0;color:#ffe7a3;margin-right:auto}
 #host .back{padding:10px 0;color:#ffe7a3;font-size:14px;white-space:nowrap}
 .tabs{display:flex;border:2px solid var(--gold2)}
-.tabs button{font:800 15px/1.1 var(--display);letter-spacing:.03em;text-transform:uppercase;min-height:44px;padding:0 16px;border:0;background:#120e0c;color:#d9d2c0;cursor:pointer}
+.tabs button{font:400 15px/1.1 var(--display);letter-spacing:.03em;text-transform:uppercase;min-height:44px;padding:0 16px;border:0;background:#120e0c;color:#d9d2c0;cursor:pointer}
 .tabs button+button{border-left:2px solid var(--gold2)}
 .tabs button[aria-pressed=true]{background:var(--accent);color:#06281c}
 .bar{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin:14px 0 6px}
@@ -51,14 +51,14 @@
 .ticket{position:relative;width:100%;background:#f3e6c4;color:#1a1208;border:3px solid #2a2114;box-shadow:6px 6px 0 #0006;padding:16px 52px 14px;display:grid;justify-items:center}
 .ticket::before,.ticket::after{content:"";position:absolute;top:0;bottom:0;border-left:3px dashed #8a7040}
 .ticket::before{left:26px}.ticket::after{right:26px}
-.admit{justify-self:start;font:800 15px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:#7a2e22}
-.who{font:800 clamp(24px,2.9vw,40px)/1 var(--display);text-transform:uppercase;margin-top:4px}
+.admit{justify-self:start;font:400 15px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:#7a2e22}
+.who{font:400 clamp(24px,2.9vw,40px)/1 var(--display);text-transform:uppercase;margin-top:4px}
 #num{font:700 clamp(120px,27vh,280px)/1 var(--body);letter-spacing:-.04em;font-variant-numeric:tabular-nums lining-nums}
 #num.idle{color:#a08c5e}
-.btn{border-radius:0;letter-spacing:.04em;text-transform:uppercase;font-weight:800;background:var(--accent);color:#06281c;border:3px solid #d8fff1;box-shadow:5px 5px 0 #045c40}
+.btn{border-radius:0;letter-spacing:.04em;text-transform:uppercase;font-weight:400;background:var(--accent);color:#06281c;border:3px solid #7dffd0;box-shadow:5px 5px 0 #067a57}
 .btn:hover{opacity:1;background:#5cf5c6}
 .btn:disabled{opacity:.5;cursor:default}
-.btn.ghost{background:#141414;border:3px solid #e8c96e;box-shadow:5px 5px 0 #6d5a24}
+.btn.ghost{background:#141414;border:3px solid #e8c96e;box-shadow:5px 5px 0 #3d8f74}
 .btn.ghost:hover{background:#2b2418}
 .big{font-size:21px;min-height:58px;padding:0 32px}
 .side{background:#0a0808f0;padding:24px 20px;display:grid;align-content:center;gap:12px}
@@ -70,7 +70,7 @@
 .board{background:#0a0808f0;padding:16px;display:grid;align-items:center;min-height:min(46vh,430px)}
 #teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;width:100%;text-align:left}
 .team{padding:12px 15px;color:#111;border:3px solid #1a140c;outline:1px solid #e8c96e}
-.team h3{font:800 18px/1.2 var(--display);margin-bottom:6px;text-transform:uppercase}
+.team h3{font:400 18px/1.2 var(--display);margin-bottom:6px;text-transform:uppercase}
 .team p{margin:0;display:flex;flex-wrap:wrap;gap:4px 14px;font:700 32px/1.15 var(--body);font-variant-numeric:tabular-nums lining-nums}
 .scan{background:#f3e6c4;color:#111;padding:14px;display:grid;gap:8px;justify-items:center;align-content:center;text-align:center;line-height:1.3}
 .scan strong{font-weight:700}
@@ -101,7 +101,7 @@ dialog h2{margin:0 0 6px}
 #me .mates{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;max-width:460px}
 #me .mates span{min-width:50px;padding:7px 9px;border:3px solid #111;background:#fff8;font:700 25px/1.1 var(--body)}
 #me .mates i{font-size:19px;flex-basis:100%;font-style:normal;margin:0}
-#me button{font:800 16px var(--display);min-height:48px;padding:0 20px;border:3px solid #111;background:none;color:#111;margin-top:18px}
+#me button{font:400 16px var(--display);min-height:48px;padding:0 20px;border:3px solid #111;background:none;color:#111;margin-top:18px}
 @media(max-width:1080px){#host .top{flex-wrap:wrap}.show{grid-template-columns:minmax(0,1fr) 210px;gap:20px}.count b{font-size:80px}.side{padding:20px 10px}.side h2{font-size:16px}}
 @media(max-width:800px){
 #host{padding:0 14px}
@@ -129,6 +129,18 @@ dialog h2{margin:0 0 6px}
 #teams{grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:18px}.team h3{font-size:24px}.team p{font-size:46px}
 .scan{font-size:21px}.scan span{font-size:17px}.big{font-size:27px;min-height:70px}.count b{font-size:150px}.count{font-size:42px}.side h2{font-size:27px}#left{font-size:21px}.admit{font-size:20px}.who{font-size:54px}.trophy{width:230px}
 }
+/* Shop look, to match the home page */
+#host h1{font-size:25px;color:#f6e2c2;letter-spacing:.02em;text-shadow:2px 2px 0 #3d8f74}
+#host .top{border-radius:12px;box-shadow:5px 5px 0 #3d8f74b8}
+.tabs{border:2px solid #c9a24a;border-radius:9px;overflow:hidden}.tabs button{font-size:18px;letter-spacing:.05em}.tabs button+button{border-left-color:#c9a24a}
+.step button,.tool{border-color:#c9a24a;border-radius:8px}.grid button,#absbox,.team{border-radius:10px}#host section{border-radius:14px;box-shadow:6px 7px 0 #3d8f74b8}
+#host section h2{color:#f6e2c2;font-size:25px;text-shadow:2px 2px 0 #3d8f74}
+.btn{border-radius:8px;border:2px solid #7dffd0;box-shadow:3px 3px 0 #067a57;color:#0a0a0a;font-weight:400;letter-spacing:.06em}.btn.ghost{border:2px solid #c9a24a;box-shadow:3px 3px 0 #3d8f74b8}
+.big{font-size:25px}.team h3{font-size:23px;letter-spacing:.03em}.ticket,.scan{border-radius:12px}.side h2{font-size:23px;letter-spacing:.06em;color:#f6e2c2}
+.who{letter-spacing:.02em}dialog{border-radius:14px}#phone h1{color:#f6e2c2;text-shadow:3px 3px 0 #3d8f74}#phone .grid button{border-radius:10px}
+#me h1{font-size:clamp(60px,21vw,150px);line-height:1.02;letter-spacing:.01em;margin-top:14px}#me .mine{border-radius:16px}#me .mates span,#me button{border-radius:9px}#me button{font-size:19px;letter-spacing:.04em}
+@media(max-width:800px){.tabs button{font-size:16px}.big{font-size:18px}.team h3{font-size:19px}.who{font-size:27px}}
+@media(min-width:1600px) and (min-height:860px){#host h1{font-size:36px}.tabs button{font-size:24px}.big{font-size:32px}.team h3{font-size:30px}.side h2{font-size:32px}}
 </style>
 </head>
 <body>
