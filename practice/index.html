@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice Room — DropLesson</title>
+<meta name="description" content="Practice real English conversations out loud. Your phone asks, you answer, then you hear the whole conversation back. Free, no account.">
+<link rel="canonical" href="https://droplesson.app/practice/">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DropLesson">
+<meta property="og:title" content="Practice Room — DropLesson">
+<meta property="og:description" content="Practice real English conversations out loud. Your phone asks, you answer, then you hear it all back.">
+<meta property="og:image" content="https://droplesson.app/assets/og-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=DM+Mono&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/tool.css">
+<style>
+.pr{background:#0d0a10;min-height:100vh}
+.pr::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0a0608a6,#0a060870 40%,#0a0608b8),url(/assets/randomizer-stage-bg.webp) center/cover}
+.pr button{font-family:inherit;cursor:pointer}
+.pr h1{font-size:clamp(32px,4.4vw,52px);color:#fff}
+.intro{padding:20px 0 16px;text-shadow:0 2px 8px #000}
+.intro .lead{color:#efe9da;font-size:19px;line-height:1.4;margin-top:8px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border:3px solid #e8c96e;background:#0a0809;margin-bottom:18px}
+.tabs a{padding:11px 8px;text-align:center;color:#f4f1e8;text-decoration:none;font:800 15px/1.25 var(--display);text-transform:uppercase;border-left:2px solid #c9a24a}
+.tabs a:first-child{border:0}
+.tabs a[aria-current]{background:#00e6a0;color:#06281c}
+.scenes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.scene{display:flex;flex-direction:column;gap:7px;background:#0d0a0ff2;border:2px solid #c9a24a;box-shadow:5px 5px 0 #0008;padding:15px 16px;color:#f4f1e8;text-decoration:none;min-height:148px}
+.scene:hover{border-color:#ffe7a3;background:#1d1812}
+.scene b{font:800 18px/1.15 var(--display);color:#fff}
+.scene span{color:#cfc9ba;font-size:15px;line-height:1.35}
+.scene i{margin-top:auto;font:400 13px var(--mono);color:#ffd978}
+.scene.done i{color:#5cf5c6}
+.panel{background:#0a0809f4;border:3px solid #e8c96e;box-shadow:0 0 0 3px #0a0a0a,0 0 0 5px #c9a24a,7px 7px 0 3px #0007;padding:20px 24px 22px;margin:18px 5px 0}
+.panel h2{font-size:clamp(23px,3vw,32px);margin-bottom:4px}
+.sub{color:#cfc9ba}
+.duo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;margin-top:16px}
+.tool footer{padding-top:22px;padding-bottom:20px}
+.booth{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:300px;padding:14px 18px;border:2px solid #8d7a45;background:radial-gradient(circle at 50% 38%,#2a2112,#0b090c 68%)}
+.booth.you{border-color:#00e6a0;background:radial-gradient(circle at 50% 38%,#073a2b,#070b0a 68%)}
+.who{font:400 14px var(--mono);color:#ffd978}.you .who{color:#5cf5c6}
+.bars{display:flex;align-items:center;justify-content:center;gap:5px;height:104px;margin:10px 0}
+.bars i{width:7px;height:100%;background:#e8c96e;transform:scaleY(.06)}.you .bars i{background:#00e6a0}
+.say{font-size:21px;line-height:1.35;font-weight:700;color:#fff;max-width:24em;min-height:57px;display:grid;place-items:center}
+.clock{font:800 40px/1 var(--display);color:#fff}
+.time{width:min(100%,290px);height:8px;background:#123d30;margin:12px 0 16px}.time i{display:block;height:100%;background:#00e6a0;transform-origin:left}
+.booth .row{justify-content:center;margin-top:12px}
+.link{background:none;border:0;color:#ffe7a3;text-decoration:underline;font-size:16px;padding:10px 8px;min-height:44px}
+.moves{display:grid;gap:10px;align-content:start}
+.moves h3,.after h3{font-size:16px}
+.move{display:grid;grid-template-columns:36px minmax(0,1fr);gap:2px 12px;text-align:left;background:#141116;border:2px solid #8d7a45;color:#f4f1e8;padding:10px 12px;font-size:16px;line-height:1.35;width:100%}
+.move em{grid-row:span 2;width:34px;height:34px;display:grid;place-items:center;background:#e8c96e;color:#2a2208;font:700 19px/1 var(--body)}
+.move b{font-size:17px;color:#fff}.move span{color:#d8d2c3}
+.move u{text-decoration:none;color:#ffe7a3;display:block}
+.move[aria-pressed=true]{border-color:#00e6a0}.move[aria-pressed=true] em{background:#00e6a0}
+.keep{margin-top:14px;padding-left:12px;border-left:5px solid #00e6a0;color:#e2dccd;font-size:16px;line-height:1.4}
+.talk{display:grid;gap:9px;margin:16px 0}
+.bub{max-width:86%;padding:10px 14px;background:#2a2112;border-left:5px solid #e8c96e;line-height:1.4}
+.bub.me{justify-self:end;background:#0a3427;border-left:0;border-right:5px solid #00e6a0}
+.bub.on{outline:3px solid #fff}
+.bub small{display:block;font:400 13px var(--mono);color:#ffd978}.bub.me small{color:#5cf5c6}
+.after{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px}
+.after>*{min-width:0}
+.chk{display:flex;gap:11px;align-items:flex-start;padding:9px 0;line-height:1.35;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:#00e6a0;flex:none}
+.ex{margin-top:8px;padding:13px 15px;background:#141116;border:2px solid #8d7a45;line-height:1.5}
+.quiz{max-width:760px;margin-left:auto;margin-right:auto;text-align:center}
+.count{font:400 14px var(--mono);color:#ffd978}
+.quote{font-size:clamp(21px,3.2vw,29px);line-height:1.3;font-weight:700;color:#fff;margin:14px auto;max-width:22em;min-height:76px;display:grid;place-items:center}
+.opts{display:grid;gap:11px;margin-top:14px}
+.opts.two2{grid-template-columns:1fr 1fr}
+.opt{background:#141116;border:2px solid #c9a24a;color:#f4f1e8;font-size:18px;line-height:1.35;padding:13px 16px;min-height:54px}
+.opt:hover:not(:disabled){background:#2b2418}
+.opt:disabled{cursor:default;color:#cfc9ba}
+.opt.ok,.opt.ok:disabled{background:#00e6a0;border-color:#d8fff1;color:#06281c;font-weight:700}
+.opt.no,.opt.no:disabled{background:#5b1f18;border-color:#e07a5f;color:#fff}
+.two2 .opt{font-size:23px;font-weight:700;min-height:84px}
+.fb{min-height:112px;margin-top:14px;line-height:1.45}
+.fb p{margin-bottom:12px}
+.warn{color:#ffe7a3;background:#2a200c;border-left:6px solid #e8c96e;padding:11px 14px;margin-top:14px;line-height:1.4;text-align:left}
+@media(max-width:1000px){.scenes{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.duo,.after{grid-template-columns:minmax(0,1fr);gap:16px}.panel{padding:16px 13px 18px;margin:15px 4px 0}.live .move span{font-size:0}.live .move u{font-size:16px}.live h3{font-size:15px}.quizpage .intro{display:none}.quizpage .tabs{margin-top:16px}.quote{min-height:62px;margin:8px auto}.fb{min-height:0}.booth{min-height:0;padding:14px 10px}.bars{height:70px;margin:8px 0}.say{font-size:19px}.intro{padding:16px 0 13px}.intro .lead{font-size:17px}}
+@media(max-width:480px){.tabs a{font-size:12.5px;padding:12px 3px}.scenes{gap:10px}.scene{padding:12px 11px;min-height:140px;box-shadow:3px 3px 0 #0008}.scene b{font-size:15px}.scene span{font-size:14px}.bars i{width:5px;gap:4px}.two2 .opt{font-size:20px;padding:10px 6px}.move{padding:9px 10px}}
+</style>
+</head>
+<body class="tool pr">
+<div class="wrap">
+<header class="top"><a class="brand" href="/"><picture><source srcset="/assets/pennant-wordmark.webp" type="image/webp"><img src="/assets/pennant-wordmark.png" width="740" height="144" alt="DropLesson"></picture></a><a class="back" id="back" href="/">← All tools</a></header>
+<main id="app" aria-live="off"></main>
+<footer><p>Built from a teacher's real lessons with adult students. Claude wrote the code. Made by <a href="https://x.com/jridefast" target="_blank" rel="noopener">@jridefast Labs</a></p></footer>
+</div>
+<script>
+"use strict";
+/* n = move name, d = what to do, s = words to start with. Lines in q, f, s and ex are English practice: never auto-translated. */
+const SCENES=[
+{id:"about-you",t:"Tell me about yourself",d:"The first question in almost every interview.",who:"The interviewer",p:1,sec:60,
+ q:["Thanks for coming in today. So, tell me about yourself.","Great to meet you. Can you walk me through your background?","Before we start, tell me a little about you and what you do."],
+ m:[{n:"Now",d:"Your job today.",s:["Right now, I work in…","My job is to…"]},{n:"Before",d:"One thing you did before. Use the past.",s:["Before that, I worked at…","I learned a lot about…"]},{n:"Next",d:"Why you are here.",s:["Now I'm looking for a role where I can…","That's why I'm interested in…"]}],
+ f:["Interesting. What are you most proud of in that job?","And why do you want to leave your current job?","What would your teammates say about you?"],
+ ex:"Right now, I run the front desk at a busy hotel. My job is to solve problems before guests notice them. Before that, I worked in a call center, and I learned a lot about staying calm. Now I'm looking for a role where I can lead a small team. That's why I'm interested in this job."},
+{id:"story",t:"Tell me about a time…",d:"Tell a work story with a clear ending.",who:"The hiring manager",p:.85,sec:75,
+ q:["Tell me about a time something went wrong at work.","Tell me about a time you disagreed with a decision.","Tell me about a time your priorities changed suddenly."],
+ m:[{n:"Set the scene",d:"Where, when, and your job. Two sentences.",s:["Last year, our team was…","I was responsible for…"]},{n:"What you did",d:"Say “I”, not “we”.",s:["The first thing I did was…","I decided to…"]},{n:"How it ended",d:"The result, and what you learned.",s:["In the end…","It taught me to…"]}],
+ f:["What was your specific part in that?","If you did it again, what would you change?","What was the hardest part for you personally?"],
+ ex:"Last year, our supplier cancelled the day before a big event. I was responsible for the food. The first thing I did was call three local restaurants. I decided to split the order between two of them. In the end, everyone ate on time. It taught me to always keep a backup supplier."},
+{id:"update",t:"The 30-second update",d:"Give your boss the point first, then stop.",who:"Your manager",p:.9,sec:30,
+ q:["Hey, got a minute? Where are we with the project?","Quick one before my next call. How's it going?","I only have thirty seconds. Give me the short version."],
+ m:[{n:"Headline",d:"The main point first.",s:["The short version is…","We decided to…"]},{n:"The catch",d:"The problem, in one sentence.",s:["The catch is…","The tricky part is…"]},{n:"Land it",d:"Your bottom line. Then stop talking.",s:["So, bottom line…","So that's where we are."]}],
+ f:["OK. What do you need from me?","Will we still finish on time?","Hmm. What happens if that doesn't work?"],
+ ex:"The short version is, the new website is ready. The catch is, the payment page is still slow on phones. So, bottom line: we can launch on Monday if we fix that by Friday."},
+{id:"worried-customer",t:"The worried customer",d:"Calm someone down and earn their trust.",who:"A worried customer",p:1.15,sec:45,
+ q:["I sent the payment two days ago and nothing has happened! Where is my money?","I can't log in to my account, and nobody is helping me!","I read online that your company had problems last month. Why should I trust you?"],
+ m:[{n:"I hear you",d:"Show you understand. Don't argue.",s:["I completely understand the frustration.","I understand your concern."]},{n:"What's done",d:"Say what has already happened.",s:["We've already checked…","Right now, we're…"]},{n:"What's next",d:"Give proof, or a clear next step.",s:["I can show you…","I'll follow up by…"]}],
+ f:["OK, but how long is this going to take?","You people always say that. How do I know it's true?","So what should I do right now?"],
+ ex:"I completely understand the frustration, and I'm sorry you had to wait. We've already checked your payment, and it's safe. Right now, we're waiting for the bank to confirm it. I'll send you an update by five o'clock today, even if nothing has changed."},
+{id:"small-talk",t:"Small talk that keeps going",d:"Answer, add a little, then ask back.",who:"Someone new",p:1.1,sec:30,
+ q:["Hi! I don't think we've met. What do you do?","So, what brought you here today?","How was your weekend? Do anything fun?"],
+ m:[{n:"Answer",d:"Short and easy.",s:["I work in…","It was good, actually."]},{n:"One extra detail",d:"Give them something to ask about.",s:["Funny thing is…","The best part was…"]},{n:"Send it back",d:"Ask them a question.",s:["What about you?","How did you get into that?"]}],
+ f:["Oh, nice! What's that like?","No way, really? How did that happen?","Ha! I'm the same. So what's next for you?"],
+ ex:"It was good, actually. I tried to cook my grandmother's soup. Funny thing is, I used sugar instead of salt, so we ordered pizza. What about you? Did you do anything fun?"},
+{id:"push-back",t:"Push back politely",d:"Disagree and keep the relationship.",who:"A confident teammate",p:.8,sec:45,
+ q:["I think we should launch this Friday. You agree, right?","Let's skip the testing this time. It'll be fine.","The customer wants it cheaper, so let's just cut the price in half."],
+ m:[{n:"Their side",d:"Find one thing that's right.",s:["I see where you're coming from.","To be fair, you have a good point about…"]},{n:"Your concern",d:"One worry, one reason.",s:["My concern is that…","The way I see it…"]},{n:"Meet in the middle",d:"Offer another way.",s:["What if we…?","Could we try…?"]}],
+ f:["I don't know. We're already late. Why does it matter?","OK, but who's going to do that extra work?","So you're saying my idea is bad?"],
+ ex:"I see where you're coming from. We all want this finished. My concern is that nobody has tested it on a phone yet. What if we launch it to ten customers on Friday, and to everyone on Monday?"},
+{id:"big-question",t:"The huge question",d:"No perfect answer? Use a good shape.",who:"A curious boss",p:.9,sec:60,
+ q:["If you ran this company for one day, what would you change?","How will AI change your job in the next five years?","How would you get twice as many customers?"],
+ m:[{n:"Buy a moment",d:"A calm sentence beats “um”.",s:["That's a big question. Let me think for a second.","There are a couple of ways to look at this."]},{n:"Pick one",d:"Choose one idea and go deep.",s:["If I had to pick one thing…","For example…"]},{n:"Land it",d:"One clear last sentence.",s:["The trade-off is…","So if I had to bet, I'd…"]}],
+ f:["Interesting. What could go wrong with that?","How would you know if it's working?","And what would you do first, tomorrow morning?"],
+ ex:"That's a big question. Let me think for a second. If I had to pick one thing, I'd answer customers faster. For example, right now people wait two days for an email. The trade-off is that we'd need one more person. So if I had to bet, I'd start there."},
+{id:"say-again",t:"“Sorry, say that again?”",d:"They talk fast. You check, then answer.",who:"A very fast talker",p:1.05,sec:35,rate:1.4,
+ q:["Hey, so can you send me the numbers by the thirteenth, or is the thirtieth better for you?","We're gonna push the meeting back to quarter past three, but Dana can't make it, so can you take notes?","Could you check it out and get back to me before I head out at four fifteen?"],
+ m:[{n:"Check",d:"Ask about the part you missed.",s:["Sorry, did you say … or …?","Could you say that again?"]},{n:"Confirm",d:"Say it back in your own words.",s:["So you're saying…","Just to make sure I understood…"]},{n:"Answer",d:"Now say yes, no, or when.",s:["Sure, I can…","I can do that by…"]}],
+ f:["Sorry, I didn't catch that. What do you mean?","Wait, can you put it another way?","Hang on. Which day did you say?"],
+ ex:"Sorry, did you say the thirteenth or the thirtieth? OK, just to make sure I understood: you need the sales numbers by the thirteenth. One, three. Sure, I can send them that morning."}
+];
+const DECODE=[
+["That's an interesting approach.","I'm not sure I like it.",["I love it.","Please teach me how."],"Listen for a pause before it, or a “but” after it."],
+["With all due respect…","I'm about to disagree strongly.",["I respect you a lot.","I want to thank you."],"The “respect” is a warning, not a compliment."],
+["Let's take this offline.","Let's not talk about this in front of everyone.",["Turn off the internet.","Let's cancel the project."],"Usually polite. Sometimes it means you're going off topic."],
+["I'm not sure that's going to fly.","No. It won't be approved.",["The plane is late.","I need more time to read it."],"“Not sure” makes it softer. The answer is already no."],
+["Per my last email…","I already told you this.",["Thank you for your email.","I have new information."],"Often sounds annoyed. Be careful when you use it."],
+["Not bad!","That's good. Maybe very good.",["It's a little bad.","I didn't see it."],"Small praise, big meaning."],
+["We might want to revisit that.","I think that's wrong.",["Let's go there again.","I really enjoyed it."],"“Might” makes a no sound like a suggestion."],
+["What brought you here?","Why are you here? What's your story?",["Did you come by bus?","Who carried your bag?"],"It isn't about transportation."],
+["The ball is in your court.","It's your turn to act.",["You won the game.","You have to go to court."],"Now they're waiting for you."],
+["Can you give me a ballpark figure?","Tell me a rough number.",["Tell me the exact number.","Buy me a ticket to the game."],"A guess is fine. Don't check every detail."],
+["We had a small hiccup.","Something went wrong. Maybe very wrong.",["Someone was coughing.","We finished early."],"A tiny word can hide a big problem."],
+["I've been putting out fires all day.","I've been busy with urgent problems.",["I work for the fire department.","I've had a relaxing day."],"No planned work got done."],
+["They keep moving the goalposts.","They keep changing what they want.",["They love football.","They are helping us win."],"It isn't fair, because the work has already started."],
+["I went down a rabbit hole.","I looked up one thing and got lost in details.",["I fell and hurt myself.","I finished very quickly."],"It usually starts with “I'll just check one thing.”"],
+["Do you have the bandwidth for this?","Do you have enough time and energy?",["Is your internet fast?","Do you own this?"],"It's a polite way to offer you more work."],
+["Let's play it by ear.","Let's decide as we go.",["Let's listen to music.","Let's follow the plan exactly."],"There is no fixed plan."]
+];
+const EARS=[
+["The fee is fifteen percent.","15%","50%"],["The fee is fifty percent.","50%","15%"],["We need thirteen chairs.","13","30"],["We need thirty chairs.","30","13"],["There are sixteen people waiting.","16","60"],["There are sixty people waiting.","60","16"],["It costs eighteen dollars.","$18","$80"],["It costs eighty dollars.","$80","$18"],["My train is at four fourteen.","4:14","4:40"],["My train is at four forty.","4:40","4:14"],
+["Did you say sheep?","sheep","ship"],["Did you say ship?","ship","sheep"],["Did you feel the bag?","feel","fill"],["Did you fill the bag?","fill","feel"],["I want to leave here.","leave","live"],["I want to live here.","live","leave"],["Please check the light.","light","right"],["Please check the right one.","right one","light one"],["Send me the invoice, please.","invoice","invoices"],["Send me the invoices, please.","invoices","invoice"],["I can do it by Friday.","can","can't"],["I can't do it by Friday.","can't","can"],["They want a vote.","vote","boat"],["They want a boat.","boat","vote"]
+];
+const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)],app=$("#app");
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mix=a=>{a=a.slice();for(let i=a.length;i--;){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let done={};try{done=JSON.parse(localStorage.getItem("practice_v1"))||{}}catch(e){}
+const saveDone=()=>{try{localStorage.setItem("practice_v1",JSON.stringify(done))}catch(e){}};
+const TTS="speechSynthesis"in window&&"SpeechSynthesisUtterance"in window;
+const REC=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let run=0,stopNow=null,raf=0,player=null,urls=[],last={};
+
+function voice(){const v=TTS?speechSynthesis.getVoices():[];const en=v.filter(x=>/^en[-_](US|GB|AU|CA)/i.test(x.lang));return en.find(x=>/google|natural|samantha|enhanced/i.test(x.name))||en[0]||null}
+if(TTS){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}
+/* Recorded voices live in /practice/voice/. If one can't play, the browser's own voice reads the line. */
+const CLIP={};SCENES.forEach(s=>{s.q.forEach((t,i)=>CLIP[t]=s.id+"-q"+i);s.f.forEach((t,i)=>CLIP[t]=s.id+"-f"+i);CLIP[s.ex]=s.id+"-ex"});DECODE.forEach((x,i)=>CLIP[x[0]]="decode-"+i);EARS.forEach((x,i)=>CLIP[x[0]]="ear-"+i);
+const vox=new Audio();vox.preload="auto";let quiet=null;
+const clip=t=>"/practice/voice/"+CLIP[t]+".mp3";
+const load=t=>{fetch(clip(t)).catch(()=>{})};
+const unlock=()=>{vox.muted=true;vox.src=clip(SCENES[0].q[0]);vox.play().then(()=>{if(vox.muted)vox.pause()}).catch(()=>{})};
+function speak(t,o={}){if(quiet)quiet();return new Promise(r=>{let over=false;const fin=ok=>{if(!over){over=true;clearTimeout(w);quiet=null;vox.onended=vox.onerror=vox.onplaying=null;r(ok)}};
+ const backup=()=>{if(over)return;vox.pause();clearTimeout(w);vox.onended=vox.onerror=vox.onplaying=null;robot(t,o).then(fin)};
+ let w=setTimeout(backup,6000);quiet=()=>{vox.pause();if(TTS)speechSynthesis.cancel();fin(false)};
+ vox.onended=()=>fin(true);vox.onerror=backup;vox.onplaying=()=>{clearTimeout(w);w=setTimeout(()=>fin(true),40000)};
+ vox.muted=false;vox.src=clip(t);vox.playbackRate=o.slow?.8:1;vox.play().catch(e=>{if(!over&&e.name!=="AbortError")backup()})})}
+function robot(t,o={}){return new Promise(r=>{if(!TTS)return r(false);
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),v=voice();if(v)u.voice=v;u.lang=v?v.lang:"en-US";u.pitch=o.p||1;u.rate=o.rate||.95;
+ let end=false,heard=false;const fin=ok=>{if(!end){end=true;clearTimeout(a);clearTimeout(b);r(ok)}};
+ u.onstart=()=>heard=true;u.onend=()=>fin(true);u.onerror=()=>fin(false);
+ const a=setTimeout(()=>{if(!heard&&!speechSynthesis.speaking)fin(false)},2500),b=setTimeout(()=>fin(heard),3500+t.length*110);
+ window._u=u;speechSynthesis.speak(u)})}
+function halt(){run++;if(quiet)quiet();if(TTS)speechSynthesis.cancel();if(stopNow)stopNow();stopNow=null;cancelAnimationFrame(raf);if(player){player.pause();player=null}}
+function bars(level){cancelAnimationFrame(raf);const b=$$(".bars i");const f=t=>{b.forEach((e,i)=>{const mid=1-Math.abs(i-(b.length-1)/2)/(b.length/1.7);e.style.transform=`scaleY(${Math.max(.06,Math.min(1,level(t,i)*mid))})`});raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+const talkBars=(t,i)=>.35+.33*Math.sin(t/90+i*1.7)+.28*Math.sin(t/143+i*.9);
+const flat=()=>{cancelAnimationFrame(raf);$$(".bars i").forEach(e=>e.style.transform="")};
+const barHTML='<div class="bars" aria-hidden="true">'+"<i></i>".repeat(21)+"</div>";
+const tabs=c=>`<nav class="tabs" aria-label="Practice">${[["","Talk"],["decode","Decode"],["ear","Ear test"]].map(([h,n])=>`<a href="#${h}"${h===c?' aria-current="page"':""}>${n}</a>`).join("")}</nav>`;
+const intro=`<div class="intro"><h1>Practice Room</h1><p class="lead">Your phone plays the other person. You answer out loud.</p></div>`;
+
+function home(){app.innerHTML=intro+tabs("")+`<div class="scenes">${SCENES.map(s=>`<a class="scene${done[s.id]?" done":""}" href="#${s.id}"><b>${s.t}</b><span>${s.d}</span><i>${done[s.id]?"★ "+done[s.id]+(done[s.id]>1?" times":" time"):s.sec+" seconds"}</i></a>`).join("")}</div>`}
+
+const moves=(s,live)=>`<div class="moves${live?" live":""}"><h3>${live?"Your 3 moves. Tap each one as you say it.":"Your 3 moves"}</h3>${s.m.map((m,i)=>`<${live?'button type="button" aria-pressed="false"':"div"} class="move"><em>${i+1}</em><b>${m.n}</b><span>${m.d}<u translate="no">${m.s.map(esc).join("<br>")}</u></span></${live?"button":"div"}>`).join("")}</div>`;
+function ready(s){app.innerHTML=`<div class="panel"><h2>${s.t}</h2><p class="sub">${s.d}</p><div class="duo"><div class="booth"><p class="who">${s.who}</p>${barHTML}<p class="say">Ready when you are.</p><button class="btn" id="start" type="button" style="margin-top:14px">Begin lesson</button><p class="sub" style="margin-top:14px;font-size:15px">Listen first, then answer. The second question is a surprise.</p></div>${moves(s)}</div><p class="keep">${REC?"We'll ask to use your microphone so you can hear yourself after. <b>Your recording stays on this device.</b> Nothing is sent to anyone.":"This browser can't record. You can still practice out loud. To record, open this page in Chrome or Safari."}</p></div>`;
+ $("#start").onclick=()=>begin(s)}
+
+async function mic(){if(!REC)return null;try{return await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return null}}
+async function begin(s){halt();const me=run;urls.forEach(URL.revokeObjectURL);urls=[];
+ $("#start").disabled=true;
+ unlock();if(TTS)speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
+ let st=await mic();const canRec=!!st;if(st)st.getTracks().forEach(t=>t.stop());if(me!==run)return;
+ const pick=(k,a)=>{let i;do i=Math.random()*a.length|0;while(a.length>1&&i===last[k]);last[k]=i;return a[i]};
+ const turns=[{q:pick(s.id+"q",s.q)},{q:pick(s.id+"f",s.f)}];turns.forEach(t=>load(t.q));
+ for(let i=0;i<2;i++){await ask(s,turns[i],i,me);if(me!==run)return;await answer(s,turns[i],i,me,canRec);if(me!==run)return}
+ done[s.id]=(done[s.id]||0)+1;saveDone();result(s,turns,canRec)}
+
+async function ask(s,t,i,me){app.innerHTML=`<div class="panel"><h2>${i?"Surprise question!":s.t}</h2><p class="sub">${i?"Real people always ask one more thing.":"Listen first."}</p><div class="duo"><div class="booth"><p class="who">${s.who}</p>${barHTML}<p class="say" id="line" translate="no">…</p><div class="row"><button class="btn" id="mine" type="button">My turn</button></div><div class="row" style="margin-top:4px"><button class="link" id="rep" type="button">Say it again</button><button class="link" id="words" type="button">Show the words</button></div></div>${moves(s)}</div></div>`;
+ scrollTo(0,0);const line=$("#line"),show=()=>{line.textContent=t.q;$("#words").hidden=true};$("#words").onclick=show;
+ const say=async()=>{bars(talkBars);const ok=await speak(t.q,s);if(me!==run)return;flat();if(!ok)show()};
+ $("#rep").onclick=say;say();
+ await new Promise(r=>{$("#mine").onclick=r;stopNow=r});if(me!==run)return;stopNow=null;if(quiet)quiet();flat()}
+
+async function answer(s,t,i,me,canRec){const sec=i?Math.min(s.sec,40):s.sec;
+ const st=canRec?await mic():null;if(me!==run){if(st)st.getTracks().forEach(x=>x.stop());return}
+ app.innerHTML=`<div class="panel"><h2>Your turn. Talk!</h2><p class="sub" translate="no">“${esc(t.q)}”</p><div class="duo"><div class="booth you"><p class="who">${st?"● Recording on this device":"Not recording. Say it out loud."}</p>${barHTML}<p class="clock" id="clk">${sec}</p><div class="time"><i id="tm"></i></div><button class="btn" id="fin" type="button">I'm done</button></div>${i?`<div class="moves"><h3>Need a second? Say this:</h3><div class="ex" translate="no">That's a good question.<br>Let me think for a second.</div><h3 style="margin-top:8px">Then:</h3><div class="ex">Answer in one sentence. Add one detail. Stop.</div></div>`:moves(s,true)}</div></div>`;
+ scrollTo(0,0);$$(".move").forEach(b=>b.onclick=()=>b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true"));
+ let ctx,rec,chunks=[];
+ if(st){try{ctx=new(window.AudioContext||webkitAudioContext)();ctx.resume();const an=ctx.createAnalyser();an.fftSize=128;ctx.createMediaStreamSource(st).connect(an);const d=new Uint8Array(an.frequencyBinCount);bars((x,k)=>{if(!k)an.getByteFrequencyData(d);return d[2+Math.abs(k-10)*2]/190})}catch(e){}
+  try{rec=new MediaRecorder(st);rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);rec.start()}catch(e){rec=null}}
+ const t0=performance.now();let iv;
+ await new Promise(r=>{stopNow=r;$("#fin").onclick=r;iv=setInterval(()=>{const l=sec-(performance.now()-t0)/1000;const c=$("#clk");if(c){c.textContent=Math.max(0,Math.ceil(l));$("#tm").style.transform=`scaleX(${Math.max(0,l/sec)})`}if(l<=0)r()},200)});
+ clearInterval(iv);t.s=Math.round((performance.now()-t0)/1000);stopNow=null;flat();
+ if(rec&&rec.state!=="inactive")await new Promise(r=>{rec.onstop=r;setTimeout(r,2000);rec.stop()});
+ if(st)st.getTracks().forEach(x=>x.stop());if(ctx)ctx.close().catch(()=>{});
+ if(me===run&&chunks.length){t.b=new Blob(chunks,{type:rec.mimeType||chunks[0].type});t.u=URL.createObjectURL(t.b);urls.push(t.u)}}
+
+function result(s,turns,canRec){const any=turns.some(t=>t.u);
+ app.innerHTML=`<div class="panel"><h2>You did it!</h2><p class="sub">${any?"Now hear the whole conversation.":canRec?"The recording didn't save this time. Try again, or keep practicing out loud.":"Turn on the microphone next time to hear yourself."}</p>
+ <div class="talk">${turns.map((t,i)=>`<div class="bub" data-k="q${i}" translate="no"><small>${s.who}</small>${esc(t.q)}</div><div class="bub me" data-k="a${i}"><small>You</small>${t.s} second${t.s===1?"":"s"}</div>`).join("")}</div>
+ <div class="row">${any?'<button class="btn" id="play" type="button">Play it back</button>':""}<button class="btn${any?" ghost":""}" id="again" type="button">Go again</button><a class="btn ghost" href="#">Pick another</a></div>
+ <div class="after"><div><h3>Check yourself</h3>${s.m.map(m=>`<label class="chk"><input type="checkbox"><span><b>${m.n}.</b> ${m.d}</span></label>`).join("")}<label class="chk"><input type="checkbox"><span><b>I stopped.</b> I didn't keep talking after my point.</span></label></div>
+ <div><h3>One way to say it</h3><div class="ex" translate="no">${esc(s.ex)}</div><div class="row" style="margin-top:6px"><button class="link" id="hear" type="button">Hear it</button>${turns.map((t,i)=>t.u?`<button class="link" data-save="${i}" type="button">Save answer ${i+1}</button>`:"").join("")}</div>${any?'<p class="sub" style="font-size:15px">Save an answer to send it to your teacher. Recordings disappear when you leave this page.</p>':""}</div></div></div>`;
+ scrollTo(0,0);$("#again").onclick=()=>begin2(s);
+ if($("#hear"))$("#hear").onclick=()=>{halt();speak(s.ex,{rate:.92})};
+ $$("[data-save]").forEach(b=>b.onclick=()=>save(turns[b.dataset.save],s.id+"-"+(+b.dataset.save+1)));
+ if(any)$("#play").onclick=async()=>{const btn=$("#play");if(btn.dataset.on){halt();ui(false);return}
+  halt();const me=run;ui(true);const a=player=new Audio();a.muted=true;a.src=turns.find(t=>t.u).u;a.play().then(()=>a.pause()).catch(()=>{});
+  for(let i=0;i<2;i++){mark("q"+i);await speak(turns[i].q,s);if(me!==run)return;await wait(250);mark("a"+i);if(turns[i].u)await new Promise(r=>{a.onended=r;a.onerror=r;a.src=turns[i].u;a.muted=false;a.currentTime=0;a.play().catch(r);setTimeout(r,(turns[i].s+4)*1000)});if(me!==run)return}
+  ui(false)};
+ function mark(k){$$(".bub").forEach(b=>b.classList.toggle("on",b.dataset.k===k))}
+ function ui(on){const b=$("#play");if(!b)return;b.dataset.on=on?1:"";b.textContent=on?"Stop":"Play it back";if(!on)mark("")}}
+function begin2(s){halt();ready(s);begin(s)}
+async function save(t,name){const ext=/mp4|aac/.test(t.b.type)?"m4a":/ogg/.test(t.b.type)?"ogg":"webm";const f=new File([t.b],name+"."+ext,{type:t.b.type.split(";")[0]});
+ if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}
+ const a=document.createElement("a");a.href=t.u;a.download=f.name;a.click()}
+
+function quiz(kind){const ear=kind==="ear";
+ const set=mix(ear?EARS:DECODE).slice(0,8);let n=0,score=0;const missed=[];
+ const next=()=>{if(n===set.length)return end();const x=set[n],o=ear?mix([x[1],x[2]]):mix([x[1],...x[2]]);
+  app.innerHTML=intro+tabs(kind)+`<div class="panel quiz"><p class="count">${n+1} of ${set.length}</p>${ear?`${barHTML}<p class="sub" id="say">What did you hear?</p><button class="link" id="rep" type="button">Say it again</button>`:`<p class="sub" style="margin-top:8px">They say:</p><p class="quote" translate="no">“${esc(x[0])}”</p><p class="sub">What do they really mean?</p><button class="link" id="rep" type="button">Hear it</button>`}<div class="opts${ear?" two2":""}">${o.map(v=>`<button class="opt" type="button"${ear?' translate="no"':""}>${esc(v)}</button>`).join("")}</div><div class="fb" id="fb" role="status"></div></div>`;
+  const me=run,say=async()=>{bars(talkBars);const ok=await speak(x[0],{rate:.95});if(me!==run)return;flat();if(!ok&&me===run&&$("#say"))$("#say").textContent="No sound? Turn up the volume and tap “Say it again”."};
+  $("#rep").onclick=say;if(ear)say();if(set[n+1])load(set[n+1][0]);
+  $$(".opt").forEach((b,i)=>b.onclick=()=>{const ok=o[i]===x[1];if(ok)score++;else missed.push(x);$$(".opt").forEach((c,j)=>{c.disabled=true;if(o[j]===x[1])c.classList.add("ok");else if(j===i)c.classList.add("no")});
+   $("#fb").innerHTML=`<p>${ear?`<span translate="no">“${esc(x[0])}”</span>`:esc(x[3])}</p><button class="btn" id="nx" type="button">${n+1===set.length?"See my score":"Next"}</button>`;$("#nx").onclick=()=>{n++;halt();next()};$("#nx").focus({preventScroll:true});$("#nx").scrollIntoView({block:"nearest"})})};
+ const end=()=>{app.innerHTML=intro+tabs(kind)+`<div class="panel quiz"><h2>${score} out of ${set.length}</h2><p class="sub">${score===set.length?"Perfect. Nothing gets past you.":ear?"Play these again with your eyes closed:":"Keep these for your next meeting:"}</p>${missed.map(x=>`<div class="ex" style="text-align:left"><b translate="no">“${esc(x[0])}”</b><br>${ear?"":esc(x[1])}${ear?`<button class="link" data-t="${esc(x[0])}" type="button">Hear it</button>`:""}</div>`).join("")}<div class="row" style="justify-content:center;margin-top:18px"><button class="btn" id="re" type="button">Play again</button></div></div>`;
+  $$("[data-t]").forEach(b=>b.onclick=()=>speak(b.dataset.t,{slow:1}));$("#re").onclick=()=>quiz(kind)};
+ next()}
+
+function route(){halt();const h=location.hash.slice(1),s=SCENES.find(x=>x.id===h);const b=$("#back");document.body.classList.toggle("quizpage",h==="decode"||h==="ear");
+ b.textContent=s?"← All practice":"← All tools";b.href=s?"#":"/";
+ document.title=(s?s.t+" — ":"")+"Practice Room — DropLesson";
+ if(s)ready(s);else if(h==="decode"||h==="ear")quiz(h);else home();scrollTo(0,0)}
+addEventListener("hashchange",route);addEventListener("pagehide",halt);route();
+</script>
+</body>
+</html>
