@@ -1,5 +1,5 @@
 // ============================================================
-//  🗳️ CLASS VOTE — live phone voting for any class
+//  🗳️ CLASS VOTE: live phone voting for any class
 //  Needs its own Google Apps Script project.
 //
 //  Teacher screen = web app link + ?host=1   (asks for the PIN)
@@ -192,18 +192,19 @@ function hostDo(pin, act, a, b) {
 // ---------- the page ----------
 var PAGE = String.raw`<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=DM+Mono:wght@500&family=DM+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap">
 <style>
-:root{color-scheme:dark;--text:#f4f1e8;--gold:#e8c96e;--gold2:#c9a24a;--ink:#1a1612;--head:Syne,"Arial Black","Trebuchet MS",sans-serif}
+@font-face{font-family:'Bebas Big';src:url(https://droplesson.app/assets/bebas-neue.woff2) format('woff2');font-display:swap;size-adjust:134%}
+:root{color-scheme:dark;--text:#f4f1e8;--gold:#e8c96e;--gold2:#c9a24a;--ink:#1a1612;--head:'Bebas Big','Arial Narrow',Arial,sans-serif}
 *{box-sizing:border-box;min-width:0;font-variant-numeric:lining-nums!important}
-body{margin:0;min-height:100vh;background:#0a0a0a;color:var(--text);font:500 18px/1.35 "DM Sans","Trebuchet MS",system-ui,sans-serif}
-h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--head);font-weight:800;line-height:1.1}
+body{margin:0;min-height:100vh;background:#0a0a0a;color:var(--text);font:500 18px/1.35 Barlow,"Trebuchet MS",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.1}
 h2,h3{color:#ffe7a3}
 button,input,textarea{font:inherit;border-radius:0;min-height:48px;padding:.45em .8em}
 input,textarea{width:100%;background:#f4f1e8;color:var(--ink);border:2px solid var(--gold2);font-size:18px;font-weight:700}
-label input,label textarea{font-family:"DM Sans","Trebuchet MS",sans-serif}
+label input,label textarea{font-family:Barlow,"Trebuchet MS",sans-serif}
 input::placeholder{color:#6d675c;font-weight:500}
-button{font:800 17px/1.2 var(--head);background:var(--gold);color:#2a2208;border:2px solid #f6e7b0;box-shadow:3px 3px 0 #7a6528;cursor:pointer}
+button{font:400 17px/1.2 var(--head);background:var(--gold);color:#2a2208;border:2px solid #f6e7b0;box-shadow:3px 3px 0 #7a6528;cursor:pointer}
 button.yes{background:#00e6a0;color:#06281c;border:3px solid #7dffd0;box-shadow:inset 0 0 0 2px #00b87e,3px 3px 0 #0a5c42}
 button.no{background:#e07a5f;color:#2a100c;border:3px solid #f0a894;box-shadow:inset 0 0 0 2px #b85a44,3px 3px 0 #7a3a2c}
 button.q{background:#1c1814;color:var(--text);border-color:var(--gold);box-shadow:none}
@@ -212,7 +213,7 @@ button:active{transform:translate(2px,2px)}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid #bfe9ff;outline-offset:2px}
 button:disabled{opacity:.5}
 [hidden]{display:none!important}
-.card{background:#14110e;border:3px solid var(--gold);box-shadow:inset 0 0 0 2px #0a0a0a,inset 0 0 0 4px var(--gold2),3px 3px 0 #0008;padding:14px}
+.card{background:#14110e;border:2px solid var(--gold2);border-radius:14px;box-shadow:5px 6px 0 #3d8f74b8;padding:14px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>input{flex:1 1 180px}
 #msg{position:fixed;left:16px;right:16px;bottom:16px;z-index:9;background:#f4f1e8;color:#8f2a17;border:3px solid #e07a5f;padding:14px;text-align:center;font-weight:700;box-shadow:0 6px 24px #000a}
 .center{text-align:center}.huge{font-size:66px;line-height:1.15}
@@ -229,7 +230,7 @@ button:disabled{opacity:.5}
 #phone .mine{margin-top:11px;background:#1c1814;border:2px solid var(--gold2);padding:8px 10px;font-weight:700;font-size:16px}#phone .mine button{flex:none}
 .ask{width:100%;text-align:left;box-shadow:none;overflow-wrap:anywhere}.ask.done{text-align:center}
 .names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:11px}
-.names button{font:700 18px/1.15 "DM Sans","Trebuchet MS",sans-serif;min-height:52px;background:#f4f1e8;color:var(--ink);border-color:var(--gold2);overflow-wrap:anywhere}
+.names button{font:700 18px/1.15 Barlow,"Trebuchet MS",sans-serif;min-height:52px;background:#f4f1e8;color:var(--ink);border-color:var(--gold2);overflow-wrap:anywhere}
 .names .wide{grid-column:1/-1}.names.pick button{min-height:70px}
 .names button[aria-pressed=true]{background:#00e6a0;color:#06281c;border-color:#7dffd0;box-shadow:3px 3px 0 #0a5c42}
 #phone .look{margin-top:16px;padding:28px 10px 26px}#phone .look h2{margin-top:12px}
@@ -249,28 +250,28 @@ button:disabled{opacity:.5}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(378px,31%);gap:16px;align-items:start}.two.even{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
 #qr{background:#f4f1e8;padding:10px;border:3px solid #2a2114;width:max-content;margin:10px auto}
 #hp{font-size:16px;padding-right:4px}
-.link{overflow-wrap:anywhere;font:500 13px/1.4 "DM Mono",monospace;color:#e8e2d2}
+.link{overflow-wrap:anywhere;font:500 13px/1.4 Barlow,sans-serif;color:#e8e2d2}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
 .chip{background:#1c1814;border:2px solid var(--gold2);padding:0 0 0 10px;display:flex;align-items:center;font-weight:700;overflow-wrap:anywhere}
-.chip button{background:none;border:0;box-shadow:none;color:#ff9a80;min-height:36px;padding:0 10px;font:700 16px/1 "DM Sans",sans-serif}
+.chip button{background:none;border:0;box-shadow:none;color:#ff9a80;min-height:36px;padding:0 10px;font:700 16px/1 Barlow,sans-serif}
 #host .item{margin-top:7px;background:#161310;border:2px solid #3a3224;border-left:5px solid var(--gold2);padding:6px 8px 6px 13px;min-height:44px;font-weight:700;font-size:clamp(18px,1.45vw,28px);line-height:1.2}
 #host .item .row{gap:8px;flex:none}#host .item .s{min-height:36px;padding:0 9px;box-shadow:none}
 .line{background:#1a1610;border:2px solid var(--gold2);padding:12px 14px 15px;margin:0 0 16px;display:grid;gap:10px}
-.line1{justify-content:space-between}#host .line1 h3{color:var(--gold);font:700 18px/1.2 "DM Sans",sans-serif}
-.line .now{font:800 clamp(21px,2.1vw,40px)/1.15 var(--head);color:#fff;min-height:2.3em;display:grid;align-items:center;overflow-wrap:anywhere}
+.line1{justify-content:space-between}#host .line1 h3{color:var(--gold);font:700 18px/1.2 Barlow,sans-serif}
+.line .now{font:400 clamp(21px,2.1vw,40px)/1.15 var(--head);color:#fff;min-height:2.3em;display:grid;align-items:center;overflow-wrap:anywhere}
 .line .row:last-child button{flex:1 1 140px;font-size:21px;min-height:54px}
 .prog p{font-weight:700;font-size:clamp(19px,1.6vw,30px);margin-bottom:7px;text-shadow:0 2px 6px #000}
 .bar{height:18px;background:#1a1612;border:2px solid var(--gold2);overflow:hidden}
 .bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,#fff3 0 10px,#0000 10px 18px) var(--c,#00e6a0)}
 textarea{min-height:270px;line-height:1.45;resize:vertical}
 input[type=checkbox]{width:26px;min-height:26px;flex:0 0 26px!important;accent-color:#00e6a0}
-label{display:grid;gap:6px;font:800 17px/1.2 var(--head);color:#ffe7a3}
-label.tick{display:flex;font:700 19px/1.2 "DM Sans",sans-serif;color:var(--text)}
+label{display:grid;gap:6px;font:400 17px/1.2 var(--head);color:#ffe7a3}
+label.tick{display:flex;font:700 19px/1.2 Barlow,sans-serif;color:var(--text)}
 .even .item{padding:0!important;border:0!important;background:none!important;margin-top:11px!important}
-#host .how{margin-top:18px;border-top:2px solid var(--gold2);padding-top:13px}.ex{font:500 16px/1.4 "DM Mono",monospace;color:var(--gold)}
+#host .how{margin-top:18px;border-top:2px solid var(--gold2);padding-top:13px}.ex{font:500 16px/1.4 Barlow,sans-serif;color:var(--gold)}
 .gate{width:min(560px,92vw);margin:31vh auto 0}#host .gate{padding:28px}#host .gate h2{font-size:31px}.gate .yes{font-size:22px;padding:.45em 1.1em}
 .stage{min-height:calc(100vh - 150px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(10px,2vh,26px);padding:18px 36px 24px;background:radial-gradient(ellipse at 50% 44%,#e8c96e30,#e8c96e0a 36%,#0000 64%) #080708e0!important}
-.num{font:500 clamp(16px,1.35vw,26px)/1 "DM Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.num{font:500 clamp(16px,1.35vw,26px)/1 Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
 .stage{--z:clamp(30px,4.2vw,84px)}
 .qt{display:flex;align-items:center;justify-content:center;gap:16px;--z:clamp(30px,4.6vw,96px)}.qt.mid{--z:clamp(27px,3.5vw,72px)}.qt.long{--z:clamp(23px,2.7vw,56px)}
 .qt::before{content:"";flex:none;width:clamp(52px,6vw,116px);aspect-ratio:380/401;background:url(https://droplesson.app/assets/vote-ballot-badge.webp) center/contain no-repeat;filter:drop-shadow(0 6px 8px #0008)}
@@ -278,17 +279,27 @@ label.tick{display:flex;font:700 19px/1.2 "DM Sans",sans-serif;color:var(--text)
 #host .stage h2{font-size:var(--z);line-height:1.06;color:#fff;overflow-wrap:anywhere;text-wrap:balance}
 .drums svg{display:block;width:min(36vw,58vh);height:auto}
 .stage .row{justify-content:center}.stage .yes{font-size:clamp(20px,1.85vw,36px);padding:.5em 1.2em}.stage .reveal{font-size:clamp(22px,2.4vw,48px)}
-.win{font:800 100px/1 var(--head);color:var(--gold);letter-spacing:-.02em;text-shadow:0 .03em 0 #7a6528,.04em .06em 0 #0008;overflow-wrap:anywhere}
+.win{font:400 100px/1 var(--head);color:var(--gold);letter-spacing:-.02em;text-shadow:0 .03em 0 #7a6528,.04em .06em 0 #0008;overflow-wrap:anywhere}
 .tie{width:100%;display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center}
 .tie span{border:3px solid var(--gold);box-shadow:inset 0 0 0 3px #0c0b0a,inset 0 0 0 5px var(--gold2);background:#120e0ab8;padding:18px 22px;min-height:min(210px,28vh);height:100%;display:grid;place-items:center}
 .tie b{font-size:42px;color:#e07a5f;text-shadow:none}
 .count{font-weight:700;font-size:clamp(24px,2.5vw,48px)}
-.res{width:100%;max-width:1500px;display:grid;gap:clamp(8px,1.4vh,18px);text-align:left;font:800 clamp(19px,1.9vw,36px)/1.15 var(--head);overflow-wrap:anywhere}
+.res{width:100%;max-width:1500px;display:grid;gap:clamp(8px,1.4vh,18px);text-align:left;font:400 clamp(19px,1.9vw,36px)/1.15 var(--head);overflow-wrap:anywhere}
 .res .bar{height:clamp(20px,3.6vh,38px);margin-top:5px}.res .lead{color:#ffe7a3}
 .res.many{gap:7px;font-size:clamp(16px,1.4vw,27px)}.res.many .bar{height:clamp(13px,2.3vh,26px);margin-top:3px}
 .res>:nth-child(5n+2){--c:#e8c96e}.res>:nth-child(5n+3){--c:#e07a5f}.res>:nth-child(5n+4){--c:#7eb6d9}.res>:nth-child(5n+5){--c:#d9c7a0}
-#made{text-align:right;padding:2px clamp(14px,1.8vw,40px) 10px;font:500 12px/1.4 "DM Mono",monospace;color:#cfc9ba;text-shadow:0 1px 3px #000}
+#made{text-align:right;padding:2px clamp(14px,1.8vw,40px) 10px;font:500 12px/1.4 Barlow,sans-serif;color:#cfc9ba;text-shadow:0 1px 3px #000}
 @media(max-width:860px){.two,.two.even{grid-template-columns:minmax(0,1fr)}.tabs{width:100%}.tabs button{flex:1;padding:.4em .3em;font-size:13px}.stage{padding:18px 14px 22px}.tie{gap:8px}.tie span{padding:14px 8px}.drums svg{width:62vw}}
+/* shop look, to match droplesson.app */
+h1,h2,h3{letter-spacing:.015em;line-height:1.13;color:#f6e2c2;text-shadow:2px 2px 0 #3d8f74}#phone h1{color:#f6e2c2;font-size:36px;text-shadow:3px 3px 0 #3d8f74}#phone h2{font-size:clamp(21px,5.6vw,29px)}
+button{font-size:20px;letter-spacing:.04em;border-radius:8px;box-shadow:3px 3px 0 #3d8f74b8}button.yes{border:2px solid #7dffd0;color:#0a0a0a;box-shadow:3px 3px 0 #067a57}button.no{border-width:2px;box-shadow:3px 3px 0 #7a3a2c}button.s{font-size:17px}button.q{border-color:var(--gold2)}
+input,textarea,.mine,.tie span,#msg{border-radius:10px}.names button{border-radius:10px;letter-spacing:0}.names button[aria-pressed=true]{box-shadow:3px 3px 0 #067a57}.bar{border-radius:7px}
+#host .stage h2{color:#f6e2c2;font-size:calc(var(--z)*1.22);line-height:1.1;text-shadow:.045em .055em 0 #3d8f74}.gate .yes{font-size:26px}#host .gate h2{font-size:40px}.stage .yes{font-size:clamp(23px,2.3vw,46px)}.stage .reveal{font-size:clamp(26px,2.9vw,58px)}
+#host .card,.top,.stage{border:2px solid var(--gold2);border-radius:14px;box-shadow:5px 6px 0 #3d8f74b8}
+.tabs{border:2px solid var(--gold2);border-radius:9px;overflow:hidden}.tabs button{border-radius:0;font-size:clamp(17px,1.5vw,29px)}.tabs button+button{border-left:2px solid var(--gold2)}
+.chip,#host .item,.line,#qr{border-radius:9px}#host h1{color:#f6e2c2;font-size:clamp(28px,2.75vw,58px)}#host h2{font-size:clamp(26px,2.3vw,44px)}#host h3{font-size:clamp(22px,1.9vw,37px)}#host .line1 h3{text-shadow:none;letter-spacing:0;font-size:18px}.line .now{font-size:clamp(25px,2.5vw,48px)}
+.win{letter-spacing:.01em}.tie span{border:2px solid var(--gold2);box-shadow:5px 6px 0 #3d8f74b8}.res{font-size:clamp(22px,2.3vw,44px)}.res.many{gap:4px;font-size:clamp(17px,1.45vw,29px)}.res.many .bar{height:clamp(11px,1.9vh,24px)}label{font-size:21px;letter-spacing:.02em}
+@media(max-width:860px){.tabs button{font-size:16px}}
 </style></head><body>
 <div id="phone" hidden></div><div id="host" hidden></div><p id="made" hidden>Made by @jridefast Labs</p><div id="msg" hidden role="status"></div>
 <template id="drums"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 520 220"><g fill="none" stroke="#e8c96e" stroke-width="7" stroke-linecap="square"><path d="M78 18 L128 78"/><path d="M168 8 L132 74"/><path d="M250 18 L300 78"/><path d="M340 8 L304 74"/><path d="M422 18 L472 78"/><path d="M508 10 L476 74"/></g><g><ellipse cx="130" cy="108" rx="78" ry="28" fill="#f4f1e8" stroke="#2a2114" stroke-width="5"/><path d="M52 108 v62 c0 16 35 28 78 28 s78-12 78-28 v-62" fill="#e07a5f" stroke="#2a2114" stroke-width="5"/><path d="M70 128 l28 52 M104 122 l22 62 M156 122 l-22 62 M190 128 l-28 52" stroke="#e8c96e" stroke-width="6"/><ellipse cx="130" cy="108" rx="62" ry="18" fill="#f7f0dc"/></g><g><ellipse cx="300" cy="108" rx="78" ry="28" fill="#f4f1e8" stroke="#2a2114" stroke-width="5"/><path d="M222 108 v62 c0 16 35 28 78 28 s78-12 78-28 v-62" fill="#c9a24a" stroke="#2a2114" stroke-width="5"/><path d="M240 128 l28 52 M274 122 l22 62 M326 122 l-22 62 M360 128 l-28 52" stroke="#f4f1e8" stroke-width="6"/><ellipse cx="300" cy="108" rx="62" ry="18" fill="#f7f0dc"/></g><g><ellipse cx="430" cy="108" rx="70" ry="26" fill="#f4f1e8" stroke="#2a2114" stroke-width="5"/><path d="M360 108 v58 c0 15 31 26 70 26 s70-11 70-26 v-58" fill="#e07a5f" stroke="#2a2114" stroke-width="5"/><path d="M376 126 l24 48 M406 120 l18 56 M454 120 l-18 56 M484 126 l-24 48" stroke="#e8c96e" stroke-width="6"/><ellipse cx="430" cy="108" rx="54" ry="16" fill="#f7f0dc"/></g></svg></template>

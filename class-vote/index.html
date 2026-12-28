@@ -3,34 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Class Vote — DropLesson</title>
+<title>Class Vote | DropLesson</title>
 <meta name="description" content="Live phone voting for any class. Deploy your own copy on Google Apps Script. Students join with no sign-in.">
 <link rel="canonical" href="https://droplesson.app/class-vote/">
 <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DropLesson">
-<meta property="og:title" content="Class Vote — DropLesson">
+<meta property="og:title" content="Class Vote | DropLesson">
 <meta property="og:description" content="Live phone voting for any class. Deploy your own copy on Google Apps Script. Students join with no sign-in.">
 <meta property="og:url" content="https://droplesson.app/class-vote/">
-<meta property="og:image" content="https://droplesson.app/assets/og-preview.png">
+<meta property="og:image" content="https://droplesson.app/assets/og-preview-3.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="DropLesson: Snowball Fight, Class Randomizer, Quest Maker and Class Vote">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://droplesson.app/assets/og-preview.png">
+<meta name="twitter:image" content="https://droplesson.app/assets/og-preview-3.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=DM+Mono&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/tool.css">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=3">
+<link rel="stylesheet" href="/assets/tool.css?v=3">
 <style>
 .votepage{background:#1c0a10}
 .votepage::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0a0608b0,#0a060866 30%,#0a060880),url(/assets/vote-header-bg.webp) center/cover}
-.votepage .hero{margin-top:20px;padding:24px 290px 24px 28px;position:relative;min-height:290px;background:linear-gradient(90deg,#0a0809f2 58%,#43101ce0);border:3px solid #e8c96e;box-shadow:0 0 0 3px #0a0a0a,0 0 0 5px #c9a24a,7px 7px 0 3px #0007}
+.votepage .hero{margin-top:20px;padding:24px 290px 24px 28px;position:relative;min-height:290px;background:linear-gradient(90deg,#0a0809f2 58%,#43101ce0);border:2px solid #c9a24a;border-radius:14px;box-shadow:6px 7px 0 #3d8f74b8}
 .votepage h1{font-size:clamp(34px,5vw,60px);color:#fff}
 .votepage .lead{color:#e8e2d2;font-size:20px;line-height:1.45;margin-top:12px}
 .votepage .badge{position:absolute;right:34px;top:50%;transform:translateY(-50%);width:226px;height:auto;filter:drop-shadow(0 10px 14px #0009)}
-.votepage .stage{padding:22px 24px 26px;margin-top:28px;background:#0a0809f0;border:3px solid #e8c96e;box-shadow:0 0 0 3px #0a0a0a,0 0 0 5px #c9a24a}
+.votepage .stage{padding:22px 24px 26px;margin-top:28px;background:#0a0809f0;border:2px solid #c9a24a;border-radius:14px;box-shadow:6px 7px 0 #3d8f74b8}
 .do{list-style:none;counter-reset:n;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:20px}
 .do>li{counter-increment:n;position:relative;background:#141116;border:2px solid #8d7a45;padding:18px 18px 18px 74px;min-width:0}
 .do>li::before{content:counter(n);position:absolute;left:16px;top:16px;width:42px;height:42px;display:grid;place-items:center;background:#e8c96e;color:#2a2208;font:700 23px/1 var(--body)}
@@ -49,6 +49,11 @@
 @media(max-width:900px){.do,#class .do{grid-template-columns:minmax(0,1fr);gap:13px}#class .do>li,#class .do>li:nth-child(n+4){grid-column:auto}}
 @media(max-width:860px){.votepage .hero{padding:18px 16px 20px;min-height:0}.votepage .badge{width:74px;top:14px;right:14px;transform:none}.votepage h1{font-size:31px;padding-right:98px;min-height:66px}.votepage .lead{font-size:17px;padding-right:0;margin-top:26px}}
 @media(max-width:500px){.do>li{padding:15px 14px 16px}.do>li::before{left:12px;top:13px;width:38px;height:38px}.votepage .do h3{padding:7px 0 0 48px;min-height:38px;margin-bottom:11px;font-size:17px}}
+/* Shop look, to match the home page */
+.votepage h1{font-size:clamp(44px,6vw,74px);color:#f6e2c2;text-shadow:4px 5px 0 #3d8f74}
+.do>li{border-radius:12px;border-color:#c9a24a}.do>li::before{border-radius:9px}.votepage .do h3{font-size:23px}.votepage .note{border-radius:0 8px 8px 0}
+@media(max-width:860px){.votepage h1{font-size:42px;text-shadow:3px 3px 0 #3d8f74}}
+@media(max-width:500px){.votepage .do h3{font-size:20px}}
 </style>
 </head>
 <body class="tool votepage">
