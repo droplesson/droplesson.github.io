@@ -3,34 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quest Maker — DropLesson</title>
+<title>Quest Maker | DropLesson</title>
 <meta name="description" content="Type your words and get a battle game for your class. No account, no setup.">
 <link rel="canonical" href="https://droplesson.app/quest/">
 <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DropLesson">
-<meta property="og:title" content="Quest Maker — DropLesson">
+<meta property="og:title" content="Quest Maker | DropLesson">
 <meta property="og:description" content="Type your words and get a battle game for your class. No account, no setup.">
 <meta property="og:url" content="https://droplesson.app/quest/">
-<meta property="og:image" content="https://droplesson.app/assets/og-preview.png">
+<meta property="og:image" content="https://droplesson.app/assets/og-preview-3.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="DropLesson: Snowball Fight, Class Randomizer, Quest Maker and Class Vote">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://droplesson.app/assets/og-preview.png">
+<meta name="twitter:image" content="https://droplesson.app/assets/og-preview-3.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=DM+Mono&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/tool.css">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=3">
+<link rel="stylesheet" href="/assets/tool.css?v=3">
 <style>
 .quest{background:#0a0c14}
 .quest::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0606089e,#06060840 25%,#06060840 60%,#060608a6),url(/assets/quest-map-bg.webp) 50% 60%/cover}
-.quest .hero{position:relative;margin-top:20px;padding:22px 300px 24px 28px;background:linear-gradient(90deg,#0a0809f2 58%,#2a0f0dd9);border:3px solid #e8c96e;box-shadow:0 0 0 3px #0a0a0a,0 0 0 5px #c9a24a,7px 7px 0 3px #0007}
+.quest .hero{position:relative;margin-top:20px;padding:22px 300px 24px 28px;background:linear-gradient(90deg,#0a0809f2 58%,#2a0f0dd9);border:2px solid #c9a24a;border-radius:14px;box-shadow:6px 7px 0 #3d8f74b8}
 .quest h1{font-size:clamp(34px,5vw,60px);color:#fff}
 .quest .lead{color:#e8e2d2;font-size:19px;line-height:1.45;margin-top:12px}
 .quest .drake{position:absolute;right:26px;bottom:10px;height:calc(100% + 14px);max-height:345px;width:auto;filter:drop-shadow(0 0 20px #e8783c80)}
 @media(max-width:860px){.quest .hero{padding:18px 16px 20px}.quest .drake{height:112px;top:-14px;right:4px;bottom:auto}.quest h1{padding-right:92px;font-size:31px}.quest .lead{font-size:17px}}
+/* Shop look, to match the home page */
+.quest h1{font-size:clamp(44px,6vw,74px);color:#f6e2c2;text-shadow:4px 5px 0 #3d8f74}
+@media(max-width:860px){.quest h1{font-size:42px;text-shadow:3px 3px 0 #3d8f74}}
 </style>
 </head>
 <body class="tool quest">
