@@ -6,20 +6,61 @@
 <title>Class Vote — DropLesson</title>
 <meta name="description" content="Live phone voting for any class. Deploy your own copy on Google Apps Script. Students join with no sign-in.">
 <link rel="canonical" href="https://droplesson.app/class-vote/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%2300e6a0'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DropLesson">
+<meta property="og:title" content="Class Vote — DropLesson">
+<meta property="og:description" content="Live phone voting for any class. Deploy your own copy on Google Apps Script. Students join with no sign-in.">
+<meta property="og:url" content="https://droplesson.app/class-vote/">
+<meta property="og:image" content="https://droplesson.app/assets/og-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DropLesson: Snowball Fight, Class Randomizer, Quest Maker and Class Vote">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://droplesson.app/assets/og-preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=DM+Mono&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/tool.css">
+<style>
+.votepage{background:#1c0a10}
+.votepage::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0a0608b0,#0a060866 30%,#0a060880),url(/assets/vote-header-bg.webp) center/cover}
+.votepage .hero{margin-top:20px;padding:24px 290px 24px 28px;position:relative;min-height:290px;background:linear-gradient(90deg,#0a0809f2 58%,#43101ce0);border:3px solid #e8c96e;box-shadow:0 0 0 3px #0a0a0a,0 0 0 5px #c9a24a,7px 7px 0 3px #0007}
+.votepage h1{font-size:clamp(34px,5vw,60px);color:#fff}
+.votepage .lead{color:#e8e2d2;font-size:20px;line-height:1.45;margin-top:12px}
+.votepage .badge{position:absolute;right:34px;top:50%;transform:translateY(-50%);width:226px;height:auto;filter:drop-shadow(0 10px 14px #0009)}
+.votepage .stage{padding:22px 24px 26px;margin-top:28px;background:#0a0809f0;border:3px solid #e8c96e;box-shadow:0 0 0 3px #0a0a0a,0 0 0 5px #c9a24a}
+.do{list-style:none;counter-reset:n;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:20px}
+.do>li{counter-increment:n;position:relative;background:#141116;border:2px solid #8d7a45;padding:18px 18px 18px 74px;min-width:0}
+.do>li::before{content:counter(n);position:absolute;left:16px;top:16px;width:42px;height:42px;display:grid;place-items:center;background:#e8c96e;color:#2a2208;font:700 23px/1 var(--body)}
+.votepage .do h3{font-size:19px;line-height:1.25;margin:0 0 9px;padding-top:7px}
+.do p+p,.do pre,.do pre+p,.do ul,.do details{margin-top:10px}
+.do ul{padding-left:20px;display:grid;gap:6px}
+.do pre{padding:11px 13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.do pre code{overflow-wrap:anywhere}
+.do .code{white-space:pre;overflow-wrap:normal}
+.do .status{min-height:0;margin:10px 0 0}.do .status:empty{display:none}
+#class .do{grid-template-columns:repeat(6,minmax(0,1fr))}
+#class .do>li{grid-column:span 2}#class .do>li:nth-child(n+4){grid-column:span 3}
+.votepage .note{color:#ffe7a3;background:#2a200c;border:0;border-left:6px solid #e8c96e;margin:20px 0 14px}
+.do .code code{overflow-wrap:normal}
+.votepage iframe{border:2px solid #c9a24a}
+@media(max-width:900px){.do,#class .do{grid-template-columns:minmax(0,1fr);gap:13px}#class .do>li,#class .do>li:nth-child(n+4){grid-column:auto}}
+@media(max-width:860px){.votepage .hero{padding:18px 16px 20px;min-height:0}.votepage .badge{width:74px;top:14px;right:14px;transform:none}.votepage h1{font-size:31px;padding-right:98px;min-height:66px}.votepage .lead{font-size:17px;padding-right:0;margin-top:26px}}
+@media(max-width:500px){.do>li{padding:15px 14px 16px}.do>li::before{left:12px;top:13px;width:38px;height:38px}.votepage .do h3{padding:7px 0 0 48px;min-height:38px;margin-bottom:11px;font-size:17px}}
+</style>
 </head>
-<body>
+<body class="tool votepage">
 <div class="wrap">
-<header class="top"><a class="logo" href="/">Drop<span>Lesson</span></a><a class="back" href="/">← All tools</a></header>
+<header class="top"><a class="brand" href="/"><picture><source srcset="/assets/pennant-wordmark.webp" type="image/webp"><img src="/assets/pennant-wordmark.png" width="740" height="144" alt="DropLesson"></picture></a><a class="back" href="/">← All tools</a></header>
 <main>
 <div class="hero">
+<img class="badge" src="/assets/vote-ballot-badge.webp" width="380" height="401" alt="">
 <h1>Class Vote</h1>
-<p class="lead">Live phone voting for any class. Students scan a QR code, type a name and vote. No sign-in. You run it from a PIN-locked teacher screen in three steps: Ideas, Vote, Winners.</p>
+<p class="lead">Your class votes on their phones. You show the winner on the big screen. Students need no account.</p>
 <div class="row" style="margin-top:20px"><button class="btn" id="try" type="button">Try the preview</button><a class="btn ghost" href="#setup">Set up my own copy</a></div>
-<p class="muted" style="margin-top:12px">The preview runs one teacher screen and two phones on this page. No setup.</p>
+<p class="muted" style="margin-top:14px">The preview shows a teacher screen and two phones on this page. No setup.</p>
 </div>
 <div class="stage" id="stage" hidden>
 <p class="note" style="margin:0">Preview only. This does not collect real votes.</p>
@@ -33,36 +74,76 @@
 
 
 <section id="setup">
-<h2>Get the code</h2>
-<p class="muted">Class Vote runs on Google Apps Script, not on this website. You make your own copy, and names and votes stay in your Google account.</p>
-<div class="row" style="margin-top:18px">
-<button class="btn" id="copy" type="button">Copy code</button>
-</div>
+<h2>Set it up once</h2>
+<p class="muted">Use a laptop, not a phone. You make your own free copy in Google, so names and votes stay in your Google account.</p>
+<ol class="do">
+<li><h3>Open a new Google script</h3>
+<p>Go to <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> and click <b>New project</b>.</p></li>
+<li><h3>Paste in the code</h3>
+<div class="row"><button class="btn" id="copy" type="button">Copy code</button></div>
 <p class="status" id="status" role="status"></p>
-<details><summary>Show the code</summary><pre class="code" tabindex="0"><code id="code">Loading...</code></pre><p class="muted"><a href="Class_Vote_WebApp.gs" download>Download the code file</a>. It is plain text, so open it in a text editor.</p></details>
-</section>
-
-<section>
-<h2>Set up your own</h2>
-<ol class="steps">
-<li><strong>Paste the code.</strong> Go to <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> and click New project. Delete the sample code in <code>Code.gs</code>, then paste.</li>
-<li><strong>Set your PIN.</strong> On line 18, change <code>CHANGE_ME</code> to your own PIN. Keep the quote marks, like this: <code>'mypin25'</code>. Save with Ctrl+S, or Command+S on a Mac.</li>
-<li><strong>Deploy it.</strong> Click Deploy &gt; New deployment. Click the gear next to "Select type" and pick Web app. Set Execute as: <strong>Me</strong>, and Who has access: <strong>Anyone</strong>. Click Deploy.</li>
-<li><strong>Add your link.</strong> Copy the Web app link. It ends in <code>/exec</code>. Paste it between the quote marks on line 21, <code>JOIN_URL</code>, and save.</li>
-<li><strong>Deploy again.</strong> Click Deploy &gt; Manage deployments, then the pencil icon. Under Version pick New version, then click Deploy. This puts your link into the QR code. Your link stays the same.</li>
-<li><strong>Open the teacher screen.</strong> Add <code>?host=1</code> to the end of your link and bookmark it. It looks like this: <code>https://script.google.com/macros/s/.../exec?host=1</code></li>
+<p>In the Google tab, delete everything in the white box. Then paste.</p>
+<details><summary>Show the code</summary><pre class="code" tabindex="0"><code id="code">Loading...</code></pre><p class="muted"><a href="Class_Vote_WebApp.gs" download>Download the code file</a>. It is plain text, so open it in a text editor.</p></details></li>
+<li><h3>Choose your PIN</h3>
+<p>Find line 18. Change <code>CHANGE_ME</code> to your own PIN. Keep the quote marks:</p>
+<pre><code>var HOST_PIN = 'mypin25';</code></pre>
+<p>Save with <b>Ctrl+S</b>, or <b>Command+S</b> on a Mac.</p></li>
+<li><h3>Put it online</h3>
+<ul>
+<li>Click <b>Deploy</b>, then <b>New deployment</b>.</li>
+<li>Click the gear and pick <b>Web app</b>.</li>
+<li>Execute as: <b>Me</b>. Who has access: <b>Anyone</b>.</li>
+<li>Click <b>Deploy</b>. If Google asks for permission, allow it.</li>
+<li>Copy the <b>Web app</b> link. It ends in <code>/exec</code>.</li>
+</ul></li>
+<li><h3>Turn on the QR code</h3>
+<p>Find line 21. Paste your link between the quote marks, then save:</p>
+<pre><code>var JOIN_URL = 'https://script.google.com/<wbr>.../<wbr>exec';</code></pre>
+<ul>
+<li>Click <b>Deploy</b>, then <b>Manage deployments</b>.</li>
+<li>Click the pencil. Under Version, pick <b>New version</b>.</li>
+<li>Click <b>Deploy</b>. Your link stays the same.</li>
+</ul></li>
+<li><h3>Bookmark your teacher screen</h3>
+<p>It is your link with <code>?host=1</code> on the end:</p>
+<pre><code>https://script.google.com/<wbr>.../<wbr>exec?host=1</code></pre>
+<p>Open it, type your PIN, and you should see a QR code. You are ready.</p></li>
 </ol>
-<details style="margin-top:18px"><summary>Google says "Google hasn't verified this app"</summary><p class="muted">You may see this because the app is your own copy. Click Advanced, then the "Go to" link with your project's name, then Allow. Only do this for code you pasted yourself.</p></details>
-<details><summary>I can't choose "Anyone"</summary><p class="muted">Your school's Google account may block it. Ask your admin, or use a personal Gmail account if your school allows that.</p></details>
+</section>
+
+<section id="class">
+<h2>Use it in class</h2>
+<ol class="do">
+<li><h3>Put your laptop on the big screen</h3>
+<p>Connect to the projector or TV. Open your bookmark and type your PIN.</p></li>
+<li><h3>Students scan the QR code</h3>
+<p>They type a name and they are in. No phone? Type that student's name under <b>Students</b>.</p></li>
+<li><h3>Check their ideas</h3>
+<p>Students can send ideas to vote on. Press <b>Add it</b> or <b>No</b> for each one.</p></li>
+<li><h3>Press 2. Vote</h3>
+<p>Students vote on their phones. The big screen shows how many votes are in, but not who is winning.</p></li>
+<li><h3>Press 3. Winners</h3>
+<p>Press <b>And the winner is...</b> and enjoy the noise. Then press <b>Next</b> for the next one.</p></li>
+</ol>
+<p class="note"><strong>The class sees what you see.</strong> A student's idea shows on the big screen before you press No. To stop that, click <b>New vote</b> and untick <b>Students can send ideas</b> before you start.</p>
+<p class="muted"><b>Next class?</b> Click <b>New vote</b> to use new questions, or <b>Start over</b> to keep the same ones. Both clear the old names and votes.</p>
 </section>
 
 <section>
-<h2>Write your questions</h2>
-<p class="muted">Click "New vote" on the teacher screen and type one question per line.</p>
+<h2>Write your own questions</h2>
+<p class="muted">Click <b>New vote</b> on the teacher screen. Pick a ready-made vote, or type one question per line.</p>
 <div class="two" style="margin-top:18px">
-<div><p><strong>No | means vote for a person.</strong></p><pre><code>Best laugh</code></pre></div>
-<div><p><strong>With | means vote for a choice, 2 to 8 choices.</strong></p><pre><code>Would you rather...? | Fly | Be invisible</code></pre></div>
+<div><p><strong>Vote for a person</strong></p><pre><code>Best laugh</code></pre></div>
+<div><p><strong>Vote for a choice, 2 to 8 choices</strong></p><pre><code>Would you rather...? | Fly | Be invisible</code></pre></div>
 </div>
+</section>
+
+<section>
+<h2>If something goes wrong</h2>
+<details><summary>Google says "Google hasn't verified this app"</summary><p class="muted">You may see this because the app is your own copy. Click Advanced, then the "Go to" link with your project's name, then Allow. Only do this for code you pasted yourself.</p></details>
+<details><summary>I can't choose "Anyone"</summary><p class="muted">Your school's Google account may block it. Ask your admin, or use a personal Gmail account if your school allows that.</p></details>
+<details><summary>There is no QR code on my teacher screen</summary><p class="muted">Do step 5 again. Check that your link is between the quote marks on line 21, and that you picked New version before you clicked Deploy.</p></details>
+<details><summary>It says "Set your own HOST_PIN in the code first"</summary><p class="muted">Line 18 still says CHANGE_ME, or you changed it but did not deploy again. Do step 3, then click Deploy, Manage deployments, the pencil, New version, Deploy.</p></details>
 </section>
 </main>
 <footer>Made by <a href="https://x.com/jridefast" target="_blank" rel="noopener">@jridefast Labs</a>. Class Vote was directed and tested by a teacher. Claude wrote the code.</footer>
