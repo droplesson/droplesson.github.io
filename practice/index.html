@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Practice Room — DropLesson</title>
+<title>Practice Room | DropLesson</title>
 <meta name="description" content="Practice real English conversations out loud. Your phone asks, you answer, then you hear the whole conversation back. Free, no account.">
 <link rel="canonical" href="https://droplesson.app/practice/">
 <meta name="theme-color" content="#0a0a0a">
@@ -11,16 +11,16 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DropLesson">
-<meta property="og:title" content="Practice Room — DropLesson">
+<meta property="og:title" content="Practice Room | DropLesson">
 <meta property="og:description" content="Practice real English conversations out loud. Your phone asks, you answer, then you hear it all back.">
-<meta property="og:image" content="https://droplesson.app/assets/og-preview.png">
+<meta property="og:image" content="https://droplesson.app/assets/og-preview-3.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=DM+Mono&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/tool.css">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=3">
+<link rel="stylesheet" href="/assets/tool.css?v=3">
 <style>
 .pr{background:#0d0a10;min-height:100vh}
 .pr::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0a0608a6,#0a060870 40%,#0a0608b8),url(/assets/randomizer-stage-bg.webp) center/cover}
@@ -29,17 +29,17 @@
 .intro{padding:20px 0 16px;text-shadow:0 2px 8px #000}
 .intro .lead{color:#efe9da;font-size:19px;line-height:1.4;margin-top:8px}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);border:3px solid #e8c96e;background:#0a0809;margin-bottom:18px}
-.tabs a{padding:11px 8px;text-align:center;color:#f4f1e8;text-decoration:none;font:800 15px/1.25 var(--display);text-transform:uppercase;border-left:2px solid #c9a24a}
+.tabs a{padding:11px 8px;text-align:center;color:#f4f1e8;text-decoration:none;font:400 15px/1.25 var(--display);text-transform:uppercase;border-left:2px solid #c9a24a}
 .tabs a:first-child{border:0}
 .tabs a[aria-current]{background:#00e6a0;color:#06281c}
 .scenes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
 .scene{display:flex;flex-direction:column;gap:7px;background:#0d0a0ff2;border:2px solid #c9a24a;box-shadow:5px 5px 0 #0008;padding:15px 16px;color:#f4f1e8;text-decoration:none;min-height:148px}
 .scene:hover{border-color:#ffe7a3;background:#1d1812}
-.scene b{font:800 18px/1.15 var(--display);color:#fff}
+.scene b{font:400 18px/1.15 var(--display);color:#fff}
 .scene span{color:#cfc9ba;font-size:15px;line-height:1.35}
 .scene i{margin-top:auto;font:400 13px var(--mono);color:#ffd978}
 .scene.done i{color:#5cf5c6}
-.panel{background:#0a0809f4;border:3px solid #e8c96e;box-shadow:0 0 0 3px #0a0a0a,0 0 0 5px #c9a24a,7px 7px 0 3px #0007;padding:20px 24px 22px;margin:18px 5px 0}
+.panel{background:#0a0809f4;border:2px solid #c9a24a;border-radius:14px;box-shadow:6px 7px 0 #3d8f74b8;padding:20px 24px 22px;margin:18px 5px 0}
 .panel h2{font-size:clamp(23px,3vw,32px);margin-bottom:4px}
 .sub{color:#cfc9ba}
 .duo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;margin-top:16px}
@@ -50,7 +50,7 @@
 .bars{display:flex;align-items:center;justify-content:center;gap:5px;height:104px;margin:10px 0}
 .bars i{width:7px;height:100%;background:#e8c96e;transform:scaleY(.06)}.you .bars i{background:#00e6a0}
 .say{font-size:21px;line-height:1.35;font-weight:700;color:#fff;max-width:24em;min-height:57px;display:grid;place-items:center}
-.clock{font:800 40px/1 var(--display);color:#fff}
+.clock{font:400 40px/1 var(--display);color:#fff}
 .time{width:min(100%,290px);height:8px;background:#123d30;margin:12px 0 16px}.time i{display:block;height:100%;background:#00e6a0;transform-origin:left}
 .booth .row{justify-content:center;margin-top:12px}
 .link{background:none;border:0;color:#ffe7a3;text-decoration:underline;font-size:16px;padding:10px 8px;min-height:44px}
@@ -80,7 +80,7 @@
 .opt{background:#141116;border:2px solid #c9a24a;color:#f4f1e8;font-size:18px;line-height:1.35;padding:13px 16px;min-height:54px}
 .opt:hover:not(:disabled){background:#2b2418}
 .opt:disabled{cursor:default;color:#cfc9ba}
-.opt.ok,.opt.ok:disabled{background:#00e6a0;border-color:#d8fff1;color:#06281c;font-weight:700}
+.opt.ok,.opt.ok:disabled{background:#00e6a0;border-color:#7dffd0;color:#06281c;font-weight:700}
 .opt.no,.opt.no:disabled{background:#5b1f18;border-color:#e07a5f;color:#fff}
 .two2 .opt{font-size:23px;font-weight:700;min-height:84px}
 .fb{min-height:112px;margin-top:14px;line-height:1.45}
@@ -89,6 +89,13 @@
 @media(max-width:1000px){.scenes{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.duo,.after{grid-template-columns:minmax(0,1fr);gap:16px}.panel{padding:16px 13px 18px;margin:15px 4px 0}.live .move span{font-size:0}.live .move u{font-size:16px}.live h3{font-size:15px}.quizpage .intro{display:none}.quizpage .tabs{margin-top:16px}.quote{min-height:62px;margin:8px auto}.fb{min-height:0}.booth{min-height:0;padding:14px 10px}.bars{height:70px;margin:8px 0}.say{font-size:19px}.intro{padding:16px 0 13px}.intro .lead{font-size:17px}}
 @media(max-width:480px){.tabs a{font-size:12.5px;padding:12px 3px}.scenes{gap:10px}.scene{padding:12px 11px;min-height:140px;box-shadow:3px 3px 0 #0008}.scene b{font-size:15px}.scene span{font-size:14px}.bars i{width:5px;gap:4px}.two2 .opt{font-size:20px;padding:10px 6px}.move{padding:9px 10px}}
+/* Shop look, to match the home page */
+.pr h1{font-size:clamp(42px,5.4vw,64px);color:#f6e2c2;text-shadow:4px 5px 0 #3d8f74}
+.tabs{border:2px solid #c9a24a;border-radius:12px;overflow:hidden;box-shadow:5px 5px 0 #3d8f74b8}.tabs a{font-size:20px;letter-spacing:.05em}
+.scene{border-radius:14px;box-shadow:5px 6px 0 #3d8f74b8}.scene b{font-size:23px;line-height:1.14;letter-spacing:.02em;color:#f6e2c2;text-shadow:2px 2px 0 #3d8f74}.scene i,.count,.bub small,.who{font-weight:600;font-size:15px}
+.booth,.move,.ex,.opt{border-radius:12px}.move em{border-radius:8px}.time,.time i{border-radius:4px}.bub{border-radius:0 12px 12px 0}.bub.me{border-radius:12px 0 0 12px}.clock{font-size:52px}
+.panel h2{font-size:clamp(28px,3.6vw,40px)}.tool .moves h3,.tool .after h3{font-size:20px}
+@media(max-width:480px){.tabs a{font-size:17px}.scene b{font-size:19px}.scene{box-shadow:3px 4px 0 #3d8f74b8}.pr h1{text-shadow:3px 3px 0 #3d8f74}}
 </style>
 </head>
 <body class="tool pr">
@@ -271,7 +278,7 @@ function quiz(kind){const ear=kind==="ear";
 
 function route(){halt();const h=location.hash.slice(1),s=SCENES.find(x=>x.id===h);const b=$("#back");document.body.classList.toggle("quizpage",h==="decode"||h==="ear");
  b.textContent=s?"← All practice":"← All tools";b.href=s?"#":"/";
- document.title=(s?s.t+" — ":"")+"Practice Room — DropLesson";
+ document.title=(s?s.t+" | ":"")+"Practice Room | DropLesson";
  if(s)ready(s);else if(h==="decode"||h==="ear")quiz(h);else home();scrollTo(0,0)}
 addEventListener("hashchange",route);addEventListener("pagehide",halt);route();
 </script>
