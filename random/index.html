@@ -207,13 +207,18 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 var ac,busy=false;
 function beep(f,d,at){if(!S.snd)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();var t=ac.currentTime+(at||0),o=ac.createOscillator(),v=ac.createGain();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.15,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 function ding(){[523,659,784].forEach(function(f,i){beep(f,.25,i*.09)})}
+// The game show host is the teacher's own voice. /random/voice/ has numbers 1 to TOP, 3 lines before (in), 3 after (out) and one for the end (all).
+var host=new Audio(),turn=0,TOP=40,talking=false;
+function say(f,then){var me=++turn,fin=function(){if(me===turn){talking=false;if(then)then()}};if(!S.snd)return;talking=true;host.onended=fin;host.onerror=function(){if(me===turn)talking=false};host.src='/random/voice/'+f+'.mp3';var p=host.play();if(p)p.catch(host.onerror)}
+function hush(){turn++;talking=false;host.pause()}
+function any(){return Math.floor(Math.random()*3)}
 function bag(){return here(S.n,S.a).filter(function(x){return S.used.indexOf(x)<0})}
 function seed(){return crypto.getRandomValues(new Uint32Array(1))[0]}
 function code(){var q=qrcode(0,'M');q.addData((local?'https://droplesson.app/random/':location.origin+location.pathname)+pack(S));q.make();return q.createSvgTag({cellSize:8,margin:16,scalable:true})}
 var local=/^(localhost|127\.|\[)/.test(location.hostname)||location.protocol==='file:';
 function draw(){
   var all=here(S.n,S.a),b=bag(),p=S.m==='p';if(S.s===null)S.s=seed();
-  $('hint').textContent=p?'Picks one class number at random. For the QR code, choose Make teams.':'Sorts class numbers into random teams. Students scan the QR code to see their team.';
+  $('hint').textContent=p?'Picks one class number at random and calls it out. For the QR code, choose Make teams.':'Sorts class numbers into random teams. Students scan the QR code to see their team.';
   S.k=Math.max(2,Math.min(S.k,MAXK,Math.max(2,all.length)));
   $('n').textContent=S.n;$('k').textContent=S.k;$('kbox').hidden=p;
   $('tp').setAttribute('aria-pressed',p);$('tt').setAttribute('aria-pressed',!p);
@@ -226,23 +231,24 @@ function draw(){
   $('abs').replaceChildren.apply($('abs'),Array.from({length:S.n},function(_,i){var x=i+1,off=S.a.indexOf(x)>=0;return el('button',{type:'button',textContent:x,'aria-pressed':off,'aria-label':'Number '+x+(off?', absent':', here'),onclick:function(){if(busy)return;if(off)S.a=S.a.filter(function(y){return y!==x});else S.a.push(x);S.s=null;if(S.last===x)S.last=0;draw();$('abs').children[i].focus()}})}));
   $('ab').textContent='Mark absent ('+S.a.length+')';$('snd').textContent=S.snd?'Sound on':'Sound off';save();
 }
-function mode(m){return function(){if(busy)return;S.m=m;draw()}}
+function mode(m){return function(){if(busy)return;hush();S.m=m;draw()}}
 $('tp').onclick=mode('p');$('tt').onclick=mode('t');
 document.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){if(busy)return;var k=b.dataset.s,v=S[k]+ +b.dataset.d;
   if(k==='n'){S.n=Math.max(2,Math.min(MAX,v));S.a=S.a.filter(function(x){return x<=S.n});S.used=S.used.filter(function(x){return x<=S.n});if(S.last>S.n)S.last=0}else S.k=v;S.s=null;draw()}});
-function restart(){if(busy)return;S.used=[];S.last=0;draw()}
+function restart(){if(busy)return;hush();S.used=[];S.last=0;draw()}
 $('ab').onclick=function(){var o=$('absbox').hidden;$('absbox').hidden=!o;this.setAttribute('aria-expanded',o)};
 $('again').onclick=restart;
 $('go').onclick=function(){
   if(busy)return;var b=bag();if(!b.length)return restart();
-  var win=b[Math.floor(Math.random()*b.length)],i=0,end=function(){busy=false;S.last=win;S.used.push(win);draw();ding()};
+  var win=b[Math.floor(Math.random()*b.length)],i=0,last=b.length<2,end=function(){busy=false;S.last=win;S.used.push(win);draw();ding();var me=turn,after=function(){if(last)say('all');else if(Math.random()<.4)say('out'+any())};setTimeout(function(){if(me!==turn||busy)return;if(win<=TOP)say(win,after);else if(S.snd)after()},420)};
+  hush();if(S.snd&&win<=TOP)fetch('/random/voice/'+win+'.mp3').catch(function(){});
   if(b.length<2||matchMedia('(prefers-reduced-motion:reduce)').matches)return end();
-  busy=true;$('num').className='idle';(function spin(){if(i++>16)return end();$('num').textContent=b[Math.floor(Math.random()*b.length)];beep(300+i*22,.05);setTimeout(spin,45+i*7)})();
+  busy=true;$('num').className='idle';var t0=Date.now();say('in'+any());(function spin(){if(i++>16&&(!talking||Date.now()-t0>3600)){hush();return end()}$('num').textContent=b[Math.floor(Math.random()*b.length)];beep(300+Math.min(i,17)*22,talking?.03:.05);setTimeout(spin,45+Math.min(i,17)*7)})();
 };
 $('mix').onclick=function(){S.s=seed();draw();ding()};
 $('show').onclick=function(){$('qr').innerHTML=code();$('qw').hidden=!local;$('qd').showModal()};
 $('qx').onclick=function(){$('qd').close()};
-$('snd').onclick=function(){S.snd=!S.snd;draw()};
+$('snd').onclick=function(){S.snd=!S.snd;if(!S.snd)hush();draw()};
 $('full').onclick=function(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(function(){})};
 draw();
 })();
